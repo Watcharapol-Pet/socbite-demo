@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if(top===self&&matchMedia('(min-width:700px) and (min-height:500px)').matches)location.replace('../#'+encodeURIComponent('app/'+location.pathname.split('/').pop().replace('index.html','')+location.search+location.hash))</script><title>SocBite</title>
+<meta name="description" content="บทเรียนสังคมศึกษาคลิปสั้น เรียนทีละคำ">
+<meta name="theme-color" content="#0C0E0B">
+<link rel="icon" href="assets/lime.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/lime-512.png">
+
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/student.css">
+<link rel="stylesheet" href="css/feedback.css">
+<link rel="stylesheet" href="css/unified.css">
+<link rel="stylesheet" href="css/hub4.css">
+<link rel="stylesheet" href="css/teach.css">
+</head>
+<body>
+<header class="top">
+  <a class="icon-btn" id="home" href="./" aria-label="กลับหน้าแรก"></a>
+  <div class="brand">
+    <img class="logo only-light" src="assets/lime.svg" alt="" width="34" height="34">
+    <img class="logo only-dark" src="assets/lime.svg" alt="" width="34" height="34">
+    <span class="wordmark">Soc<span class="grad-text">Bite</span></span>
+  </div>
+  <ol class="steps" id="steps" aria-label="ขั้นตอนการเรียน"></ol>
+  <span class="num xp" id="xp" aria-live="polite" hidden></span>
+  <a class="num fire" id="fire" href="./#me" hidden></a>
+  <button type="button" class="icon-btn" id="bell" hidden></button>
+  <button type="button" class="icon-btn" id="sound"></button>
+
+</header>
+<main id="screen" tabindex="-1"><p class="loading">กำลังเปิดบทเรียน…</p></main>
+<nav id="nav" aria-label="เมนูหลัก" hidden></nav>
+<noscript>ต้องเปิดใช้ JavaScript จึงจะเรียนได้</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

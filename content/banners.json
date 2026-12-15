@@ -1,0 +1,17 @@
+{
+  "_วิธีใช้": "ป้ายเลื่อนในหน้าเข้าสู่ระบบ เรียงตามลำดับในไฟล์ · ป้ายภาพ: วางภาพสัดส่วน 2:1 (เช่น 1200x600) ใน app/assets/banners/ แล้วเพิ่ม { \"image\": \"ชื่อไฟล์.webp\", \"alt\": \"ข้อความในภาพ\" } · ป้ายข้อความ: color มี sunset navy green purple",
+  "banners": [
+    { "color": "sunset", "title": "เรียนสังคมทีละคำ", "text": "คลิปสั้น ๆ พร้อมคำถามให้ลองคิด", "covers": ["01", "08", "15"] },
+    { "color": "navy", "title": "เรียนอย่างไร?", "steps": [
+      { "icon": "econ-chart", "text": "ดูคลิป ตอบคำถาม" },
+      { "icon": "promise", "text": "อ่านการ์ดสรุป" },
+      { "icon": "medal", "text": "ทำควิซ รับเหรียญ" }
+    ] },
+    { "color": "green", "title": "เข้าครั้งแรกทำ 3 ขั้น", "steps": [
+      { "icon": "per-capita", "text": "ใส่เลขประจำตัว" },
+      { "icon": "family-impact", "text": "เช็กชื่อของเธอ" },
+      { "icon": "save", "text": "ตั้งรหัส 6 หลัก" }
+    ] },
+    { "color": "purple", "title": "เกมย้ายเงิน ใน EP.14 และ 15", "text": "เลือกเครื่องมือให้ถูก แล้วดูเงินวิ่ง", "lane": ["treasury", "shop-hot", "bank-central"] }
+  ]
+}
