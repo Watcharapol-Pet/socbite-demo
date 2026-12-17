@@ -1,7 +1,7 @@
 {
   "id": "../",
-  "name": "SocBite ทดลอง",
-  "short_name": "SocBite ทดลอง",
+  "name": "SocBiteDemo",
+  "short_name": "SocBiteDemo",
   "description": "บทเรียนสังคมศึกษาคลิปสั้น เรียนทีละคำ",
   "lang": "th",
   "start_url": "../",
