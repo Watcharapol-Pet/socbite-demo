@@ -3,6 +3,8 @@ import {L} from '../lang.js';
 import {account} from '../account.js';
 import {guest} from '../teacher.js';
 import {askRoom,lastRoom} from '../room.js';
+import {mine} from '../me.js';
+import {face} from '../who.js';
 export const demo=()=>guest&&!account();
 export const sampleRoom={rank:{now:7,of:10,xp:280},goal:{percent:62,target:80}};
 export function ranked(rows){
@@ -36,8 +38,10 @@ export async function rankingScreen({clips}){
   if(!rows?.length){
    body.replaceChildren(h('p',{class:'card'},!classes&&room&&!room.rank?L('ครูปิดการแสดงอันดับรายบุคคล','Individual ranks are hidden'):L('ยังไม่มีข้อมูลอันดับ','No rankings available')));return
   }
-  const name=r=>L(r.name,r.name.replace('ผู้เรียน ','Learner ').replace('ม.','M.'))+(r.self?L(' (เรา)',' (you)'):'');
-  const badge=r=>h('span',{class:'rankBadge'},name(r).replace(/^[เแโใไ]/,'').slice(0,1));
+  // แถวของเราขึ้นชื่อกับรูปของเราเอง เพื่อนยังเป็นชื่อแทน (ชีตส่งมาแค่ชื่อแทน เพื่อนจึงไม่เห็นชื่อเรา)
+  const own=!test&&!classes&&{...mine().edit,name:mine().edit.nick||account()?.profile.name||''};
+  const name=r=>(own&&r.self&&own.name||L(r.name,r.name.replace('ผู้เรียน ','Learner ').replace('ม.','M.')))+(r.self?L(' (เรา)',' (you)'):'');
+  const badge=r=>own&&r.self&&own.name?face(own,own.name,'rankBadge'):h('span',{class:'rankBadge'},name(r).replace(/^[เแโใไ]/,'').slice(0,1));
   const xp=r=>Number(r.xp).toLocaleString('en-US',{maximumFractionDigits:1})+' XP';
   const podium=!classes&&rows.length>=3;
   const out=[h('p',{class:'mut'},i===0?roomName:i===1?L('ทั้งระดับชั้น','Grade')+' · '+rows.length+L(' คน',' students'):L('XP เฉลี่ยต่อคน','Average XP per student'))];
