@@ -82,8 +82,13 @@ async function push(leaving) {
 // เปิดแอปสองแท็บ ให้ส่งทีละแท็บ
 const alone = (fn) => (navigator.locks ? navigator.locks.request('socdemo.sync', fn) : fn());
 
+// เปิดหน้าจากข้อมูลในเครื่องไปก่อน ระหว่างรอคำตอบจากชีต ห้ามส่งของขึ้นไปสวนกัน ไม่อย่างนั้นคำตอบเก่าจะทับของใหม่
+let gate = null;
+export function holdFor(job) { gate = job.then(() => { gate = null; }); }
+
 export function flush(leaving = false) {
   if (!account()) return Promise.resolve(true);
+  if (gate) return leaving ? Promise.resolve(false) : gate.then(() => flush());
   running ??= alone(() => push(leaving)).catch((err) => { console.error(err); setStatus('waiting'); return false; }).finally(() => { running = null; });
   return running;
 }

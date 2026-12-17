@@ -35,7 +35,7 @@ function effect(open){
  }
  }catch{}
 }
-export const cardBand=ep=>h('span',{class:'sb-band'},h('span',{class:'sb-orb','aria-hidden':true}),'Soc',h('span',{},'Bite'),h('em',{},'EP.'+ep));
+export const cardBand=ep=>h('span',{class:'sb-band'},h('img',{class:'sb-orb',src:'assets/lime.svg',alt:''}),'Soc',h('span',{},'Bite'),h('em',{},'EP.'+ep));
 
 // opened = การ์ดที่เคยเปิดแล้ว ไม่ต้องขึ้นภาพล็อกอีก
 export function cardReader(lesson, memo, actions, onRead, opened = false) {

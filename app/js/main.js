@@ -13,13 +13,13 @@ import { videoScreen } from './screens/video.js';
 import { cardScreen } from './screens/card.js';
 import { quizScreen } from './screens/quiz.js';
 import { finishScreen } from './screens/finish.js';
-import { clear, drop } from './store.js';
+import { clear, drop, load, read, savedEps } from './store.js';
 import { initSound, onSoundChange, play, soundOn, toggleSound } from './sound.js';
 import { guest, guestName, isTrial, trialBar } from './teacher.js';
 import { loginScreen } from './screens/login.js';
 import { keepTeacher, openTeach, token as teacherToken } from './screens/teach.js';
 import { account, call, forget, restore, signIn } from './account.js';
-import { flush, receive, start } from './sync.js';
+import { flush, holdFor, receive, start } from './sync.js';
 import { whoBar } from './who.js';
 import { openHub } from './hub.js';
 import { onTrial, prepare } from './exam.js';
@@ -190,7 +190,7 @@ function openLogin(notice) {
   document.documentElement.lang=L('th','en'); document.title=L('เข้าสู่ระบบ','Sign in')+' · SocBite';
   view.replaceChildren(loginScreen({
     teacher: params.get('login')==='teacher',
-    teach: (r, long) => { keepTeacher(r.token, long); history.replaceState(null, '', `${location.pathname}?teacher`); teacher(r.data); },
+    teach: (r) => { keepTeacher(r.token); history.replaceState(null, '', `${location.pathname}?teacher`); teacher(r.data); },
     notice,
     leave: isTrial && (() => { location.href = here; }),
     done: (r, remember) => {
@@ -207,6 +207,9 @@ function openLogin(notice) {
 // เปิดแอปครั้งแรกของแท็บ ถามชีตก่อนว่าเรียนถึงไหนจากเครื่องอื่น ถ้าเน็ตช้าใช้ของในเครื่องไปเลย
 const FRESH = 'socdemo.fresh';
 const markFresh = () => { try { sessionStorage.setItem(FRESH, account().profile.id); } catch { /* ถามใหม่ครั้งหน้า */ } };
+const AGAIN = 'ต้องเข้าสู่ระบบใหม่ คำตอบที่ทำไว้ยังอยู่ครบ';
+const again = () => { try { const on = sessionStorage.getItem('socdemo.again'); sessionStorage.removeItem('socdemo.again'); return on ? AGAIN : undefined; } catch { return undefined; } };
+const localState = () => JSON.stringify([read('exam', true), read('me', true), read('news', true), account()?.profile, savedEps().map(load)]);
 const isFresh = () => { try { return sessionStorage.getItem(FRESH) === account().profile.id; } catch { return false; } };
 
 // แดชบอร์ดครู (?teacher=sample ดูข้อมูลตัวอย่าง ได้เฉพาะในเครื่องครู)
@@ -219,12 +222,23 @@ if (DEMO) params.delete('login');
 restore();
 if (params.has('teacher')) teacher();
 else if (params.get('login')==='teacher') { if (teacherToken()) { history.replaceState(null, '', `${location.pathname}?teacher`); teacher(); } else openLogin(); }
-else if (params.has('login') && !account()) openLogin();
+else if (params.has('login') && !account()) openLogin(again());
 else if (!account()) { if (guest) open(); else openLogin(); }
+else if (isFresh()) open();
 else {
-  const r = isFresh() ? null : await call({ action: 'load', token: account().token }, { wait: 6000 });
-  if (r?.error === 'login_again') { forget(); openLogin('ต้องเข้าสู่ระบบใหม่ คำตอบที่ทำไว้ยังอยู่ครบ'); } else {
-    if (r?.ok) { receive(r); markFresh(); }
-    open();
-  }
+  // หน้ารวมเคยเปิดในเครื่องนี้แล้ว ขึ้นให้เห็นเลย แล้วปรับตามชีตทีหลัง · บทเรียนและข้อสอบยังรอชีตก่อน
+  const quick = !ep && !test && !!read('exam', true);
+  const token = account().token;
+  const job = call({ action: 'load', token }, { wait: 6000 }).then((r) => {
+    if (account()?.token !== token) return;
+    if (r.error === 'login_again') {
+      forget();
+      if (!quick) return openLogin(AGAIN);
+      try { sessionStorage.setItem('socdemo.again', '1'); } catch { /* ไม่มีข้อความบอก แต่เข้าใหม่ได้ */ }
+      return toLogin();
+    }
+    if (r.ok) { const before = localState(); receive(r); markFresh(); if (quick && localState() !== before) dispatchEvent(new Event('socbite:fresh')); }
+    if (!quick) return open();
+  }).catch(failed);
+  if (quick) { holdFor(job); open(); }
 }

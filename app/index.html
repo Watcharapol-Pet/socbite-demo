@@ -6,9 +6,11 @@
 <script>if(top===self&&matchMedia('(min-width:700px) and (min-height:500px)').matches)location.replace('../#'+encodeURIComponent('app/'+location.pathname.split('/').pop().replace('index.html','')+location.search+location.hash))</script><title>SocBite</title>
 <meta name="description" content="บทเรียนสังคมศึกษาคลิปสั้น เรียนทีละคำ">
 <meta name="theme-color" content="#0C0E0B">
-<link rel="icon" href="assets/lime.svg" type="image/svg+xml">
+<link rel="icon" href="assets/lime-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/lime-512.png">
 
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/student.css">
 <link rel="stylesheet" href="css/feedback.css">
@@ -31,7 +33,7 @@
   <button type="button" class="icon-btn" id="sound"></button>
 
 </header>
-<main id="screen" tabindex="-1"><p class="loading">กำลังเปิดบทเรียน…</p></main>
+<main id="screen" tabindex="-1"><div class="wait"><img class="biting" src="assets/loader.svg" alt="" width="120" height="120"><p role="status">กำลังเปิดบทเรียน…</p></div></main>
 <nav id="nav" aria-label="เมนูหลัก" hidden></nav>
 <noscript>ต้องเปิดใช้ JavaScript จึงจะเรียนได้</noscript>
 <script type="module" src="js/main.js"></script>

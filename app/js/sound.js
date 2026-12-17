@@ -48,6 +48,8 @@ const SFX = {
     osc.start(t);
     osc.stop(t + 0.1);
   },
+  // เป้าหมาย K P A V: ไล่เสียงสูงขึ้นทีละด้าน
+  step(ac, out, t, n) { tone(ac, out, t, hz([72, 76, 79, 84][n] ?? 72), 0.45, 0.15); },
   good(ac, out, t) { [[79, 0], [84, 0.09], [88, 0.18]].forEach(([n, d]) => tone(ac, out, t + d, hz(n), 0.5, 0.14)); },
   // ผิด: สองโน้ตต่ำนุ่ม ๆ ไม่ดุ
   bad(ac, out, t) { [[62, 0], [57, 0.14]].forEach(([n, d]) => tone(ac, out, t + d, hz(n), 0.34, 0.2, [1, 0.12])); },
@@ -61,14 +63,14 @@ const SFX = {
   },
 };
 
-export function play(name) {
+export function play(name, n) {
   if (!prefs.sound) return;
   const ac = audio();
   if (!ac) return;
   const out = ac.createGain();
   out.gain.value = VOLUME.sfx;
   out.connect(ac.destination);
-  SFX[name](ac, out, ac.currentTime + 0.005);
+  SFX[name](ac, out, ac.currentTime + 0.005, Number(n));
 }
 
 /* ---------- เพลงตอนทำควิซ ---------- */
@@ -199,7 +201,7 @@ function change(next) {
   watchers.forEach((fn) => fn());
   music(wanted);
 }
-export const toggleSound = () => change({ sound: !prefs.sound });
+export const toggleSound = () => { change({ sound: !prefs.sound }); if (prefs.sound) play('tap'); };   // เปิดแล้วได้ยินทันทีว่าเปิด
 export const toggleMusic = () => change(musicOn() ? { music: false } : { sound: true, music: true });
 // เรียก fn เมื่อการตั้งค่าเปลี่ยน คืนฟังก์ชันเลิกติดตาม
 export function onSoundChange(fn) { watchers.add(fn); return () => watchers.delete(fn); }
@@ -210,8 +212,13 @@ export function initSound() {
     if (!prefs.sound) return;
     const ac = audio();
     if (ac?.state !== 'running') ac?.resume();
-    if (e.target.closest('button')) play('tap');
+    // ทุกจุดที่กดได้: ปุ่ม ลิงก์ หัวข้อพับ ช่องติ๊ก ตัวเลือก (กดที่ป้ายชื่อ เบราว์เซอร์ส่งต่อไปที่ช่องติ๊กเอง จึงดังครั้งเดียว)
+    const at = e.target.closest('button, a[href], summary, select, [role="button"], input:is([type="checkbox"], [type="radio"], [type="range"])');
+    if (at) at.dataset.step ? play('step', at.dataset.step) : play('tap');
   }, true);
+  // ปลุกระบบเสียงให้พร้อมก่อนปล่อยนิ้ว เสียงแรกจึงไม่ช้า
+  const wake = () => { if (prefs.sound && audio()?.state === 'suspended') ctx.resume(); };
+  for (const type of ['pointerdown', 'touchend']) document.addEventListener(type, wake, { passive: true, capture: true });
   // พับจอหรือสลับแอปแล้วเงียบทันที
   document.addEventListener('visibilitychange', () => { if (document.hidden) ctx?.suspend(); else ctx?.resume(); });
 }

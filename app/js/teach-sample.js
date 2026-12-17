@@ -21,7 +21,7 @@ export function data() {
     return { id: String(90001 + i), name: 'นักเรียน', last: `ตัวอย่าง ${i + 1}`, room: `ม.5/${1 + Math.floor(i / 30)}`, sec: no < 15 ? '1' : '2', no: String((no % 15) + 1), ord: no + 1, on, xp: n * 34, clips,
       seen: on ? Date.now() - r(12) * 864e5 : 0, nick: on && r(3) ? 'ชื่อเล่น' : '', phone: on && r(2) ? '0800000000' : '', line: '', mins: n * 7, habit: on ? habit : undefined, pre: on && r(15) ? test(52) : undefined, post: n === 15 && r(3) ? test(88) : undefined };
   });
-  return { at: Date.now(), care: { at: Date.now() - 8 * 36e5, err: [], pct: 4.2, backup: Date.now() - 3 * 864e5, files: 1, kept: 61240, live: 8120, lost: 0, version: 9 }, terms: [{ key: '2568/2', n: 146, pre: 41.5, npre: 140, post: 68.2, npost: 131, gain: 26.4, both: 130 }, { key: '2569/2', n: 150, pre: 47.1, npre: 120, post: 77.8, npost: 40, gain: 30.2, both: 38 }], students, items, config: { year: '2569', term: '2', open: 'เปิด', rank: 'เปิด', pre: 'เปิด', post: 'เปิด', key: 'ปิด', minutes: 40, news: '' } };
+  return { at: Date.now(), care: { at: Date.now() - 8 * 36e5, err: [], pct: 4.2, backup: Date.now() - 3 * 864e5, files: 1, kept: 61240, live: 8120, lost: 0, version: 10 }, terms: [{ key: '2568/2', n: 146, pre: 41.5, npre: 140, post: 68.2, npost: 131, gain: 26.4, both: 130 }, { key: '2569/2', n: 150, pre: 47.1, npre: 120, post: 77.8, npost: 40, gain: 30.2, both: 38 }], students, items, config: { year: '2569', term: '2', open: 'เปิด', rank: 'เปิด', pre: 'เปิด', post: 'เปิด', key: 'ปิด', minutes: 40, news: '' } };
 }
 // รูปและหน้าฉันตัวอย่าง ใช้ภาพวาดที่มีอยู่ในแอป
 const pic = (id) => (Number(id) % 4 ? `assets/scenes/face-${1 + (Number(id) % 5)}.webp` : '');

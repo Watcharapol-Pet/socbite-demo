@@ -85,6 +85,12 @@ export async function openHub({ view, toLogin, failed }) {
   }
 
   addEventListener('hashchange', () => paint(true).catch(failed));
+  // ข้อมูลจากชีตมาถึงหลังเปิดหน้าแล้ว วาดใหม่ที่เดิม ยกเว้นกำลังพิมพ์หรือเปิดหน้าต่างอยู่
+  addEventListener('socbite:fresh', () => {
+    if (view.querySelector('form:not([hidden])') || document.querySelector('dialog[open]')) return;
+    const y = scrollY;
+    paint().then(() => scrollTo(0, y)).catch(failed);
+  });
   // กดย้อนกลับมาจากบทเรียน ให้ความคืบหน้าเป็นปัจจุบัน
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   trialBar([[L('เมนูทดลอง','Preview'),()=>location.href='./preview.html'],!account() && [L('เข้าสู่ระบบ','Sign in'), toLogin], [allOpen() ? L('ล็อกตามลำดับ','Lock in order') : L('ปลดล็อกทุกคลิป','Unlock all'), () => { setOpen(!allOpen()); location.reload(); }]].filter(Boolean));

@@ -1,5 +1,6 @@
 // แดชบอร์ดครู (?teacher): ภาพรวม · นักเรียน · ผลสอบ · ตั้งค่า · ข้อมูลอยู่ในหน่วยความจำเท่านั้น ไม่เก็บลงเครื่อง
-import { h, icon } from '../ui.js';
+import { soundButton } from '../sound-button.js';
+import { h, icon, biting, waiting } from '../ui.js';
 import { call } from '../account.js';
 import { loadCatalog } from '../content.js';
 import { face } from '../who.js';
@@ -12,9 +13,9 @@ import { medal } from './me.js';
 import { area, ring, shade, shift, spread } from '../charts.js';
 
 const KEY = 'socdemo.teacher';
-export const token = () => { try { return sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY); } catch { return null; } };
-// long = จำไว้ในเครื่อง (30 วัน) ไม่อย่างนั้นหายเมื่อปิดแท็บ · เก็บบัตรผ่าน ไม่เก็บเลขรหัสหรือ PIN
-export const keepTeacher = (t, long) => { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); if (t) (long ? localStorage : sessionStorage).setItem(KEY, t); } catch { /* ต้องเข้าใหม่เมื่อรีเฟรช */ } };
+export const token = () => { try { localStorage.removeItem(KEY); return sessionStorage.getItem(KEY); } catch { return null; } };   // ลบบัตรที่รุ่นก่อนเคยจำไว้ในเครื่อง
+// ไม่จำครูไว้ในเครื่อง หายเมื่อปิดแท็บ · เก็บบัตรผ่าน ไม่เก็บ PIN
+export const keepTeacher = (t) => { try { localStorage.removeItem(KEY); if (t) sessionStorage.setItem(KEY, t); else sessionStorage.removeItem(KEY); } catch { /* ต้องเข้าใหม่เมื่อรีเฟรช */ } };
 
 const TABS = [['view', 'ภาพรวม', 'home'], ['people', 'นักเรียน', 'me'], ['tests', 'ผลสอบ', 'trend'], ['set', 'ตั้งค่า', 'tune']];
 const WEEK = 7 * 864e5;
@@ -41,7 +42,7 @@ export async function openTeach({ view, first, sample, out }) {
   let deep = 'pre';
   let term = '';            // ว่าง = ภาคเรียนปัจจุบัน · เช่น 2569/2 = ดูรุ่นเก่า
   let pickItem = 0;
-  let pics = new Map();     // รูปนักเรียน โหลดเฉพาะคนที่เลื่อนมาเห็น อยู่ในหน่วยความจำเท่านั้น
+  let pics = new Map();     // รูปนักเรียน ทยอยโหลดรอไว้ตั้งแต่เปิดหน้าครู อยู่ในหน่วยความจำเท่านั้น
   let deepOne = new Map();  // ข้อมูลหน้าฉันของคนที่เปิดดูแล้ว
   const done = (s) => ended(s) >= clips.length;
   const idle = (s) => !term && s.on && !done(s) && s.seen < Date.now() - WEEK;
@@ -80,15 +81,20 @@ export async function openTeach({ view, first, sample, out }) {
       again.disabled = true;
       when.textContent = 'กำลังโหลดใหม่…';
       const r = await ask({ action: 'tdata' });
-      if (r.ok) { data = r.data; pics = new Map(); deepOne = new Map(); return paint(); }
+      if (r.ok) { data = r.data; pics = new Map(); deepOne = new Map(); paint(); return warm(); }
       again.disabled = false;
       when.textContent = 'โหลดใหม่ไม่สำเร็จ ลองกดอีกครั้ง';
       return null;
     } }, icon('back', 21));
-    return h('header', { class: 'tc-head' }, h('div', {}, h('h1', {}, title), when), again);
+    return h('header', { class: 'tc-head' }, h('div', {}, h('h1', {}, title), when), h('div', { class: 'tc-tools' }, soundButton(), again));
   }
   // มีมากกว่าหนึ่งภาคเรียนเมื่อไร จึงขึ้นช่องเลือกรุ่น
-  const named = (k) => `ปี ${k.split('/')[0]} ภาค ${k.split('/')[1]}`;
+  // บอกแค่ปี ยกเว้นปีเดียวกันมีสองภาค จึงบอกภาคด้วย ไม่ให้ชื่อซ้ำ
+  const named = (k) => {
+    const [y, n] = k.split('/');
+    const twin = [...(data.terms ?? []).map((t) => t.key), current].some((x) => x !== k && x.split('/')[0] === y);
+    return `ปีการศึกษา ${y}${twin ? ` ภาค ${n}` : ''}`;
+  };
   let current = '';
   function era() {
     const all = data.terms ?? [];
@@ -101,6 +107,7 @@ export async function openTeach({ view, first, sample, out }) {
       const r = await ask({ action: 'tdata' });
       if (r.ok) { data = r.data; room = ''; filter = 'all'; pics = new Map(); deepOne = new Map(); pickItem = 0; } else term = was;
       paint();
+      if (r.ok) warm();
     } }, [...new Set([...all.map((t) => t.key), current])].sort().reverse().map((k) => h('option', { value: k, selected: k === (term || current) }, named(k) + (k === current ? ' (ปัจจุบัน)' : ''))));
     return h('div', { class: 'tc-era' }, box, term && h('p', {}, 'กำลังดูข้อมูลย้อนหลัง'));
   }
@@ -182,27 +189,56 @@ export async function openTeach({ view, first, sample, out }) {
   const scale = () => h('p', { class: 'tc-scale', 'aria-hidden': 'true' }, 'น้อย', [0, 1, 2, 3, 4].map((k) => h('i', { class: `h${k}` })), 'มาก');
 
   /* ---------- นักเรียน ---------- */
-  // ขอรูปเป็นชุดเมื่อแถวใกล้เข้าจอ
+  // ขอรูปเป็นชุด คนที่อยู่บนจอได้ก่อน ที่เหลือโหลดรอไว้เบื้องหลัง
   let queue = new Set();
-  let busy = false;
+  let pulling = 0;
   const mini = (s) => h('div', { class: 'mini', 'data-id': s.id, 'aria-hidden': 'true' }, ring([[ended(s), 'p3']], clips.length, 60, 4), avatar(s));
   const watchPics = (box) => box.querySelectorAll('.mini').forEach((x) => { if (!pics.has(x.dataset.id)) eye.observe(x); });
   const avatar = (s) => face({ nick: s.nick, photo: pics.get(s.id) }, s.name);
-  const eye = new IntersectionObserver((seen) => { for (const x of seen) if (x.isIntersecting) { eye.unobserve(x.target); queue.add(x.target.dataset.id); } pull(); }, { rootMargin: '300px' });
-  async function pull() {
-    if (busy) return;
-    const ids = [...queue].filter((id) => !pics.has(id)).slice(0, 24);
-    queue = new Set([...queue].filter((id) => !pics.has(id) && !ids.includes(id)));
-    if (!ids.length) return;
-    busy = true;
+  const eye = new IntersectionObserver((seen) => { const now = seen.filter((x) => x.isIntersecting); now.forEach((x) => eye.unobserve(x.target)); queue = new Set([...now.map((x) => x.target.dataset.id), ...queue]); pull(); }, { rootMargin: '300px' });
+  // ชีตตอบครั้งละ 2 วินาทีขึ้นไป จึงขอรูปก่อนที่ครูจะกดไปหน้านักเรียน คนที่ยังไม่เคยทำโปรไฟล์ไม่มีรูป ไม่ต้องถาม
+  function warm() {
+    for (const s of data.students) if (s.nick === undefined) pics.set(s.id, ''); else queue.add(s.id);
+    pull();
+  }
+  // ขอพร้อมกันได้ 3 ชุด ครบทั้งระดับชั้นได้เร็วแม้ทุกคนใส่รูป · มีช่องใน pics แล้วแต่ยังว่าง = กำลังขออยู่
+  function pull() {
+    while (pulling < 3) {
+      const ids = [...queue].filter((id) => !pics.has(id)).slice(0, 24);
+      queue = new Set([...queue].filter((id) => !pics.has(id) && !ids.includes(id)));
+      if (!ids.length) return;
+      grab(ids);
+    }
+  }
+  async function grab(ids) {
     const keep = pics;
+    ids.forEach((id) => keep.set(id, undefined));
+    pulling += 1;
     const r = await ask({ action: 'tpics', ids });
-    busy = false;
-    if (r.ok) ids.forEach((id) => {
+    pulling -= 1;
+    if (!r.ok) return ids.forEach((id) => keep.delete(id));   // วาดหน้าใหม่แล้วจะขออีกครั้ง
+    ids.forEach((id) => {
       keep.set(id, r.pics[id] ?? '');
-      if (r.pics[id]) view.querySelector(`.mini[data-id="${id}"] .avatar`)?.replaceWith(avatar(data.students.find((s) => s.id === id)));
+      if (keep === pics && r.pics[id]) view.querySelectorAll(`.mini[data-id="${id}"] .avatar`).forEach((x) => x.replaceWith(avatar(data.students.find((s) => s.id === id))));
     });
-    if (r.ok) pull();
+    return pull();
+  }
+  // หน้าของคนที่อยู่บนจอ โหลดรูปปกและเวลาเรียนรอไว้ แตะแล้วขึ้นครบเลย
+  const near = new Set();
+  let peeking = 0;
+  let later = 0;
+  const look = new IntersectionObserver((seen) => {
+    seen.forEach((x) => { const id = x.target.hash.slice(3); if (x.isIntersecting) near.add(id); else near.delete(id); });
+    clearTimeout(later);
+    later = setTimeout(peek, 350);   // เลื่อนผ่านเร็ว ๆ ไม่ต้องโหลด
+  });
+  function peek() {
+    while (peeking < 3) {
+      const s = data.students.find((x) => near.has(x.id) && x.on && !deepOne.has(x.id) && !jobs.has(x.id));
+      if (!s) return;
+      peeking += 1;
+      getOne(s).then((r) => { peeking -= 1; if (r.ok) peek(); });
+    }
   }
   function people() {
     if (!here().length) return [empty()];
@@ -219,6 +255,9 @@ export async function openTeach({ view, first, sample, out }) {
         h('div', { class: 'two' }, ['pre', 'post'].map((k) => h('span', {}, h('small', {}, k === 'pre' ? 'ก่อน' : 'หลัง'), h('b', { class: 'num' }, s[k] ? s[k].s : '–'))))))));
       eye.disconnect();
       watchPics(box);
+      look.disconnect();
+      near.clear();
+      box.querySelectorAll('a.card').forEach((a) => look.observe(a));
     };
     const input = h('input', { type: 'search', placeholder: 'ค้นหาชื่อหรือเลขประจำตัว', 'aria-label': 'ค้นหานักเรียน', value: find, oninput: (e) => { find = e.target.value; fill(); } });
     const pick = h('select', { 'aria-label': 'กรองนักเรียน', onchange: (e) => { filter = e.target.value; fill(); } }, Object.entries(FILTERS).map(([k, [name]]) => h('option', { value: k, selected: k === filter }, name)));
@@ -246,7 +285,7 @@ export async function openTeach({ view, first, sample, out }) {
     return [
       h('a', { class: 'tc-back', href: '#people' }, icon('next', 18), 'รายชื่อนักเรียน'),
       h('section', { class: 'card profile' },
-        h('div', { class: 'top-pic' }, h('div', { class: 'banner', 'aria-hidden': 'true' }, my.cover ? h('img', { src: my.cover, alt: '' }) : h('div', { class: 'plain-cover' }))),
+        h('div', { class: 'top-pic' }, h('div', { class: 'banner', 'aria-hidden': 'true' }, my.cover ? h('img', { src: my.cover, alt: '', decoding: 'sync' }) : h('div', { class: 'plain-cover' }))),
         h('div', { class: 'about' }, h('span', { class: 'round' }, face({ nick, photo }, s.name, 'big')),
           h('div', { class: 'words' }, h('h1', {}, nick || full(s)), nick && h('p', { class: 'mut' }, full(s)), my.bio && h('p', { class: 'bio' }, `“${my.bio}”`),
             h('dl', {}, fact('ชั้น', s.room), s.sec && fact('ตอน', s.sec), fact('เลขที่', s.no), fact('เลขประจำตัว', s.id)),
@@ -260,7 +299,7 @@ export async function openTeach({ view, first, sample, out }) {
       got?.habit && study(got.habit),
       ...(got ? [h('div', { class: 'my-dashboard' }, times(me, my.spent)), frequency(my.days, my.spent),
         h('section', { class: 'medals' }, h('header', {}, h('h2', {}, 'ชั้นเหรียญ'), h('span', { class: 'num' }, `${medals.filter((m) => m.got).length}/${medals.length}`)), h('ul', { class: 'card' }, medals.map(medal)))]
-        : [h('p', { class: 'card tc-empty', id: 'more', role: 'status' }, 'กำลังโหลดเวลาเรียน ปฏิทิน และเหรียญ…')]),
+        : [h('p', { class: 'card tc-empty', id: 'more', role: 'status' }, biting(52), h('span', {}, 'กำลังโหลดเวลาเรียน ปฏิทิน และเหรียญ…'))]),
     ];
   }
   // หลักฐานการกำกับตนเอง: มาสม่ำเสมอ · ผิดแล้วย้อนดู · ประเมินตัวเองตรง
@@ -273,10 +312,16 @@ export async function openTeach({ view, first, sample, out }) {
       x.told > 0 && line('ปรับตัวหลังแอปเตือน', `${x.better}/${x.told} ครั้ง`, pct(x.better, x.told), 'แอปเตือนเมื่อตอบเร็วและผิดหลายครั้ง แล้วนับว่าดีขึ้นเมื่อตอบแบบไม่รีบ 5 ครั้งติดกัน'),
       x.judged ? line('ประเมินตัวเองตรง', `${x.fit}/${x.judged} คลิป`, pct(x.fit, x.judged), [x.over > 0 && `มั่นใจเกินผลจริง ${x.over} คลิป`, x.under > 0 && `ทำได้ดีกว่าที่คิด ${x.under} คลิป`].filter(Boolean).join(' · ') || 'ความมั่นใจใกล้เคียงผลควิซทุกคลิป') : line('ประเมินตัวเองตรง', '–', null, 'ยังไม่มีคลิปที่ประเมินความมั่นใจ')));
   }
+  const jobs = new Map();   // คนที่กำลังขอข้อมูลอยู่ ไม่ขอซ้ำ
+  function getOne(s) {
+    if (!jobs.has(s.id)) {
+      const keep = deepOne;
+      jobs.set(s.id, ask({ action: 'tone', id: s.id }).then((r) => { jobs.delete(s.id); if (r.ok) keep.set(s.id, r); return r; }));
+    }
+    return jobs.get(s.id);
+  }
   async function fetchOne(s) {
-    const keep = deepOne;
-    const r = await ask({ action: 'tone', id: s.id });
-    if (r.ok) keep.set(s.id, r);
+    const r = await getOne(s);
     if (location.hash !== `#s-${s.id}`) return;
     if (r.ok) { const y = scrollY; paint(); scrollTo(0, y); return; }
     document.getElementById('more')?.replaceChildren('โหลดข้อมูลหน้าฉันไม่สำเร็จ ', h('button', { type: 'button', class: 'btn2', onclick: () => paint() }, 'ลองใหม่'));
@@ -397,6 +442,8 @@ export async function openTeach({ view, first, sample, out }) {
     document.title = `${name} · ครู · SocBite`;
     if (room && !rooms().includes(room)) room = '';
     const bar = view.querySelector('.tc-chips')?.scrollLeft ?? 0;
+    look.disconnect();
+    near.clear();
     view.replaceChildren(h('div', { class: `hub teach${one ? ' me-page' : ''}` }, (one ? person(one) : [head(name), at !== 'set' && era(), at !== 'set' && picker(), ...SCREENS[at]()]).flat()));
     if (at === 'view') { eye.disconnect(); watchPics(view); }
     const chips = view.querySelector('.tc-chips');
@@ -415,7 +462,7 @@ export async function openTeach({ view, first, sample, out }) {
   addEventListener('click', (e) => { if (e.target.closest?.('.tc-people a')) spot = scrollY; }, true);
 
   if (!data) {
-    view.replaceChildren(h('p', { class: 'loading', role: 'status' }, 'กำลังเปิดข้อมูลจากชีต…'));
+    view.replaceChildren(waiting('กำลังเปิดข้อมูลห้องเรียน…'));
     const r = await ask({ action: 'tdata' });
     if (!r.ok) {
       if (r.error !== 'login_again') view.replaceChildren(h('div', { class: 'message', role: 'alert' }, h('h1', {}, 'เปิดข้อมูลไม่สำเร็จ'), h('p', {}, 'ลองเช็กอินเทอร์เน็ต แล้วกดลองใหม่'), h('button', { type: 'button', class: 'btn2', onclick: () => location.reload() }, 'ลองใหม่')));
@@ -424,4 +471,5 @@ export async function openTeach({ view, first, sample, out }) {
     data = r.data;
   }
   paint();
+  warm();
 }

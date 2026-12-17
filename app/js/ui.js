@@ -22,6 +22,7 @@ const PATHS = {
   camera: '<path d="M4 8h3.500l1.700-2.500h5.600L16.500 8H20a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19H4a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 4 8Z"/><circle cx="12" cy="13.200" r="3.500"/>',
   pencil: '<path d="M4 20l1.200-4.800L16 4.400a2 2 0 0 1 2.800 0l.8.8a2 2 0 0 1 0 2.800L8.800 18.800ZM13.800 6.600l3.600 3.600"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
+  eyeOff: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/>',
   eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/>',
   home: '<path d="M4 11.500 12 5l8 6.500V19a1 1 0 0 1-1 1h-4.500v-5.500h-5V20H5a1 1 0 0 1-1-1Z"/>',
   lessons: '<path d="M4 5h7v14H4zM15 5h5v6h-5zM15 15h5v4h-5z"/>',
@@ -74,3 +75,9 @@ export const coins = () => h('div', { class: 'coins', 'aria-hidden': 'true' }, A
   c.style.cssText = `--x:${Math.round((i / 11 - 0.5) * 320)}px;--y:${-90 - Math.round(Math.random() * 130)}px;animation-delay:${i % 4 * 40}ms`;
   return c;
 }));
+
+// หน้ารอแบบเดียวกันทั้งแอป: โลโก้ถูกกัดทีละคำ (ตัวโลโก้อยู่ใน loader.svg) (status ส่งเป็นข้อความหรือ element ก็ได้)
+export const biting = (size = 120) => h('img', { class: 'biting', src: new URL('../assets/loader.svg', import.meta.url).href, alt: '', width: size, height: size });
+export const waiting = (status, { title, hint } = {}) => h('div', { class: 'wait' }, biting(),
+  title && h('h1', {}, title), status instanceof Node ? status : h('p', { role: 'status' }, status),
+  hint && h('p', { class: 'safe' }, hint));

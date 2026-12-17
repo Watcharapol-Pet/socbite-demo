@@ -1,5 +1,5 @@
 // หน้าแบบทดสอบ (?exam=pre / ?exam=post): คำชี้แจง → ทีละข้อ → ตรวจก่อนส่ง → ผล
-import { h, icon, clock } from '../ui.js';
+import { h, icon, clock, biting, waiting } from '../ui.js';
 import { examCover } from '../exam-cover.js';
 import { music, onSoundChange, prepareExam, soundOn, toggleSound } from '../sound.js';
 import { begin, canPost, draft, examState, forgetDraft, NAME, saveDraft, submit } from '../exam.js';
@@ -49,7 +49,7 @@ export function examScreen({ kind, clips, units, me, view, toLogin }) {
     const go = h('button', { type: 'button', class: 'btn', onclick: start }, draft(kind) ? 'ทำต่อ' : 'เริ่มทำ');
     async function start() {
       go.disabled = true;
-      say.textContent = 'กำลังเปิดข้อสอบ…';
+      say.replaceChildren(biting(60), h('span', {}, 'กำลังเปิดข้อสอบ…'));
       const res = await begin(kind, clips.length);
       if (res.ok && !res.draft) return result();
       if (res.ok) { d = res.draft; return run(); }
@@ -183,7 +183,7 @@ export function examScreen({ kind, clips, units, me, view, toLogin }) {
 
   async function send(first = 0) {
     const say = h('p', { role: 'status' }, 'กำลังส่งคำตอบ…');
-    show(page(h('h1', {}, d.over === 'time' ? 'หมดเวลาแล้ว' : 'ส่งคำตอบ'), say, h('p', { class: 'mut' }, 'คำตอบเก็บไว้ในเครื่องนี้แล้ว อย่าเพิ่งปิดหน้านี้')));
+    show(waiting(say, { title: d.over === 'time' && 'หมดเวลาแล้ว', hint: 'คำตอบเก็บไว้ในเครื่องนี้แล้ว อย่าเพิ่งปิดหน้านี้' }));
     await rest(first);
     for (let turn = 1; say.isConnected; turn += 1) {
       const res = await submit(kind);

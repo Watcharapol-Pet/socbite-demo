@@ -30,7 +30,7 @@ export function profile() {
 
   function paint() {
     const { edit } = mine();
-    banner.replaceChildren(edit.cover ? h('img', { src: edit.cover, alt: '' }) : h('div', { class: 'plain-cover' }));
+    banner.replaceChildren(edit.cover ? h('img', { src: edit.cover, alt: '', decoding: 'sync' }) : h('div', { class: 'plain-cover' }));
     round.replaceChildren(face(edit, name, 'big'), h('i', { 'aria-hidden': 'true' }, icon('camera', 18)));
     const fact = (label, value) => h('div', {}, h('dt', {}, label), h('dd', { class: 'num' }, value));
     const reach = (mark, label, value) => h('li', { class: value ? null : 'none' }, icon(mark, 18), value ? [h('span', { class: 'sr' }, label), value] : L('ยังไม่ใส่'+label,label+' not set'));

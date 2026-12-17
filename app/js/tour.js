@@ -2,16 +2,27 @@
 // คลิปแนะนำจากครูจะขึ้นก่อน ถ้าใส่รหัสคลิปไว้ใน content/welcome.json · จำแยกรายคนในเครื่องนั้น ดูซ้ำได้จากหน้าฉัน
 import { h, icon } from './ui.js';
 import { L } from './lang.js';
-import { read, write } from './store.js';
+import { read, savedEps, write } from './store.js';
+import { account } from './account.js';
+import { mine } from './me.js';
 import { loadWelcome } from './content.js';
 
 const seen = () => read('guide', true) ?? {};
 const mark = (what) => write('guide', { ...seen(), ...what }, true);
 
+// เคยเรียนหรือสอบแล้วจากเครื่องอื่น ไม่ใช่การเข้าครั้งแรก
+function veteran() {
+  if (!account()) return false;
+  const exam = read('exam', true);
+  return !!(exam?.pre?.done || exam?.post?.done || savedEps().length || Object.keys(mine().days).length);
+}
+
 export async function welcome(again = false) {
   const clip = await loadWelcome();
   if (clip.youtube_id && (again || seen().clip !== clip.youtube_id)) await film(clip);
-  if (clip.tour && (again || !seen().tour)) { const all = await slides(); mark({ tour: true }); if (all) await pointAll(); }
+  if (!clip.tour || (!again && seen().tour)) return;
+  mark({ tour: true });   // จำตั้งแต่ตอนขึ้น ปิดแอปหรือรีเฟรชกลางทางก็ไม่ขึ้นซ้ำ
+  if ((again || !veteran()) && await slides()) await pointAll();
 }
 
 function film(clip) {

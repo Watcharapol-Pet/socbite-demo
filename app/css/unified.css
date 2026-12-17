@@ -8,8 +8,7 @@
 .pack-actions :is(.pair,.turns){position:static;margin:0;display:flex;width:100%;padding:0;gap:6px;background:none}
 .pack-actions :is(button,a,.off){flex:1;min-width:0;padding:8px 4px;font-size:clamp(13px,3.8vw,16px);white-space:normal}
 .pack-actions .turns .btn2{padding:5px 2px;font-size:14px;gap:1px}
-:is(.pack,.book) .sb-orb{width:5cqw;height:5cqw;border:1.5px solid;border-radius:50%;margin-right:1.5cqw;background:linear-gradient(transparent 45%,currentColor 45% 55%,transparent 55%);display:grid;place-items:center}
-:is(.pack,.book) .sb-orb:after{content:"";height:100%;width:48%;border-inline:1px solid;border-radius:50%}
+:is(.pack,.book) .sb-band img.sb-orb{position:static;inset:auto;flex:none;width:7.6cqw;height:7.6cqw;margin:0 1.5cqw 0 0;border:0;border-radius:0;object-fit:contain;filter:none;transform:none}
 .pack .sb-face.pack-front{display:block;min-height:0;margin:0;padding:0;width:100%;height:100%;background:none}
 .pack .sb-face img{max-width:none;object-fit:fill}
 .pack .sb-veil .sb-seal svg{height:auto}
@@ -94,3 +93,16 @@ body[data-step=video] .trial~main#screen{height:calc(100dvh - 40px - env(safe-ar
 .watch.asking .stage{visibility:visible}
 .watch .film-title strong{display:block;max-width:28ch}
 .pack-page .pack-actions .turns .btn2{position:static}
+
+/* ===== หน้ารอ: กัดทีละคำ ใช้แบบเดียวกันทั้งแอป ===== */
+.biting { display: block; pointer-events: none; }
+.wait { margin: auto; display: grid; gap: 10px; justify-items: center; max-width: 340px; padding: 24px 12px 56px; text-align: center; animation: wait-in .35s ease-out .12s both; }
+.wait h1 { font-size: 24px; line-height: 1.35; }
+.wait [role="status"] { font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--fg); }
+.wait .safe { color: var(--mut); font-size: 14.5px; line-height: 1.5; text-wrap: balance; }
+.exam-intro [role="alert"]:has(.biting) { display: grid; gap: 2px; justify-items: center; font-weight: 600; }
+.tc-empty:has(.biting) { display: grid; gap: 6px; justify-items: center; }
+.opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 6px; background: rgba(9,11,8,.82); color: #fff; font-weight: 600; pointer-events: none; }
+.opening[hidden] { display: none; }
+@keyframes wait-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .wait { animation: none; } }

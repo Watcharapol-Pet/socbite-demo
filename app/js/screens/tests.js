@@ -17,9 +17,8 @@ export function testsMenu(clips,me){
   return h(live?'a':'div',{class:'exam-tile'+(it.due?' ready':''),'aria-label':it.label+' · '+it.state+(live?' · '+it.action:''),href:live?'?exam='+it.kind:null},
    h('div',{},h('b',{},L('สอบ','')+it.label),h('small',{},it.state)),it.result?h('strong',{},it.action):icon(it.due?'pencil':'lock',20))
  }
- const first=items[0].due?0:items[1].due?1:items[0].result?1:0;
  body.className='exam-body designC';
- body.append(tile(items[first]),tile(items[1-first]));
+ body.append(...items.map(tile));   // ก่อนเรียนอยู่ซ้าย หลังเรียนอยู่ขวาเสมอ ไม่สลับตามสถานะ
  box.append(h('h2',{class:'sr'},L('แบบทดสอบ','Assessments')),body);
  return box
 }

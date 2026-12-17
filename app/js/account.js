@@ -57,3 +57,12 @@ export function forget() {
   for (const at of stores()) { try { at().removeItem(KEY); } catch { /* ไม่มีอะไรให้ลบ */ } }
   use(null);
 }
+
+// เลขกับรหัสที่นักเรียนติ๊กให้จำ อยู่ในเครื่องนี้เท่านั้น ยังอยู่หลังออกจากระบบ · ไม่ใช้กับครู
+const SAVED = 'socdemo.login';
+export function savedLogin() {
+  try { const s = JSON.parse(localStorage.getItem(SAVED)); return /^\d{5}$/.test(s?.id) && /^\d{6}$/.test(s.pin) ? s : null; } catch { return null; }
+}
+export function keepLogin(id, pin) {
+  try { if (id) localStorage.setItem(SAVED, JSON.stringify({ id, pin })); else localStorage.removeItem(SAVED); } catch { /* เครื่องไม่ให้เก็บ พิมพ์เองครั้งหน้า */ }
+}

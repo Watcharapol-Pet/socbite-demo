@@ -2,7 +2,7 @@ import {h} from '../ui.js';
 import {L} from '../lang.js';
 import {account} from '../account.js';
 import {guest} from '../teacher.js';
-import {askRoom} from '../room.js';
+import {askRoom,lastRoom} from '../room.js';
 export const demo=()=>guest&&!account();
 export const sampleRoom={rank:{now:7,of:10,xp:280},goal:{percent:62,target:80}};
 export function ranked(rows){
@@ -20,14 +20,17 @@ function sample(){
  return {grade:ranked(grade),people:ranked(people),rooms:ranked(rooms)}
 }
 export async function rankingScreen({clips}){
- const test=demo(),room=test?sampleRoom:await askRoom(clips.length);
- const data=test?sample():room?.leaderboard;
+ // เคยเปิดแล้ว แสดงอันดับล่าสุดที่จำไว้ก่อน แล้วปรับเมื่อชีตตอบ
+ const test=demo(),old=test?null:lastRoom();
+ let room=test?sampleRoom:old?.leaderboard||old&&!old.rank?old:await askRoom(clips.length),tab=0;
+ let data=test?sample():room?.leaderboard;
  const bar=h('div',{class:'rank-toggle'}),body=h('div',{class:'rank-list'});
  const root=h('div',{class:'hub ranks'},h('header',{class:'title'},h('h1',{},L('อันดับ','Rankings'))),
  test&&h('p',{class:'demo-label'},L('ข้อมูลตัวอย่างจากต้นแบบ • ไม่ใช่ผลการเรียนจริง','Sample data from the prototype')),bar,body);
  const roomName=test?L('ม.5/2','M.5/2'):L(account()?.profile.room||'',(account()?.profile.room||'').replace('ม.','M.'));
  const labels=[L('ในห้อง','My class'),L('ทั้งระดับชั้น','My grade'),L('ระหว่างห้อง','Classes')];
  function select(i){
+  tab=i;
   Array.from(bar.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   const classes=i===2,rows=classes?data?.rooms:room?.rank?(i===1?data?.grade:data?.people):null;
   if(!rows?.length){
@@ -47,5 +50,7 @@ export async function rankingScreen({clips}){
   out.push(h('p',{class:'mut'},classes?L('เรียงตาม XP เฉลี่ยต่อคน รวมสมาชิกทั้งห้อง','Average XP per student, including every class member'):i===1?L('รวมผู้เรียนทั้งระดับชั้น • XP เท่ากันได้อันดับเดียวกัน','All students in your grade · Tied XP shares a rank'):L('แสดง 10 อันดับแรกและอันดับของเรา • XP เท่ากันได้อันดับเดียวกัน','Top 10 and your rank · Equal XP shares a rank')));
   body.replaceChildren(...out)
  }
- labels.forEach((label,i)=>bar.append(h('button',{type:'button',onclick:()=>select(i)},label)));select(location.hash.endsWith('?rooms')?2:0);return root
+ labels.forEach((label,i)=>bar.append(h('button',{type:'button',onclick:()=>select(i)},label)));select(location.hash.endsWith('?rooms')?2:0);
+ if(old&&room===old)askRoom(clips.length).then(r=>{if(r&&JSON.stringify(r)!==JSON.stringify(old)){room=r;data=r.leaderboard;select(tab)}});
+ return root
 }

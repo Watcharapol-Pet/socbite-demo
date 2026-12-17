@@ -1,7 +1,7 @@
 import { feedback } from './feedback.js';
 import { timer as thinkTimer } from '../timing.js';
 import { coachOf } from '../coach.js';
-import { h, icon, clock } from '../ui.js';
+import { h, icon, clock, biting } from '../ui.js';
 import { createPlayer } from '../player.js';
 import { play as sound } from '../sound.js';
 
@@ -27,7 +27,8 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
   const holder = h('div', { class: 'holder' });
   const shield = h('button', { type: 'button', class: 'shield', onclick: revealMenu });
   const badge = h('p', { class: 'replay-badge', hidden: true }, icon('back', 16), 'กำลังย้อนดู');
-  const stage = h('div', { class: 'stage', style: `background-image:url(${lesson.covers.tall})` }, holder, shield, badge);
+  const opening = h('div', { class: 'opening' }, biting(96), h('p', { role: 'status' }, 'กำลังเปิดคลิป…'));   // บังแค่ช่วงรอตัวเล่น แตะทะลุได้
+  const stage = h('div', { class: 'stage', style: `background-image:url(${lesson.covers.tall})` }, holder, shield, badge, opening);
 
   const fill = h('div', { class: 'fill' });
   const marks = stops.map((s) => h('i', { style: `left:${(s.at / duration) * 100}%` }));
@@ -51,12 +52,13 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
   function start() {
     state="paused";
     mode = 'loading';
+    opening.hidden = false;
     player?.destroy();
     panel.replaceChildren(idle);
     root.classList.remove('asking');
     stage.inert=false;
     player = playerFactory(holder, lesson.source, clip.at, {
-      ready() { player.play(); },
+      ready() { opening.hidden = true; player.play(); },
       state(s) {
         state = s;
         if (mode === 'loading' && s === 'playing') { mode = 'watch'; session.log(clip.at > 1 ? 'clip_resume' : 'clip_start', { t: clip.at }); }
@@ -283,6 +285,7 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
   function showError(err) {
     console.error(err);
     session.log('clip_error', { message: err.message });
+    opening.hidden = true;
     mode = 'ask';
     root.classList.add('asking');
     stage.inert=true;

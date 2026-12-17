@@ -1,12 +1,12 @@
 // เฉลยแบบทดสอบรายข้อ (?exam=key): ข้อไหนถูก ข้อไหนผิด เพราะอะไร · ดูได้หลังส่งแบบทดสอบหลังเรียน
-import { h, icon, scene } from '../ui.js';
+import { h, icon, scene, waiting } from '../ui.js';
 import { answerKey, prepare } from '../exam.js';
 
 const SORRY = { offline: 'ติดต่อชีตของครูไม่ได้ ลองเช็กอินเทอร์เน็ตแล้วกดอีกครั้ง', key_closed: 'ดูเฉลยได้หลังส่งแบบทดสอบหลังเรียน และครูเปิดให้ดูแล้ว', login_again: 'เข้าสู่ระบบใหม่ที่หน้าแรกก่อน แล้วกลับมาดูเฉลย' };
 
 export async function keyScreen({ clips, view }) {
   const note = (title, text, ...more) => view.replaceChildren(h('div', { class: 'exam-note' }, h('h1', {}, title), h('p', { role: 'status' }, text), more, h('a', { class: 'btn2', href: './' }, 'กลับหน้าแรก')));
-  note('เฉลยแบบทดสอบ', 'กำลังเปิดเฉลย…');
+  view.replaceChildren(waiting('กำลังเปิดเฉลย…'));
   await prepare();
   const res = await answerKey();
   if (!res.ok) {
