@@ -36,6 +36,17 @@
 <main id="screen" tabindex="-1"><div class="wait"><img class="biting" src="assets/loader.svg" alt="" width="120" height="120"><p role="status">กำลังเปิดบทเรียน…</p></div></main>
 <nav id="nav" aria-label="เมนูหลัก" hidden></nav>
 <noscript>ต้องเปิดใช้ JavaScript จึงจะเรียนได้</noscript>
-<script type="module" src="js/main.js"></script>
+<script>
+// ไฟล์มาไม่ครบเพราะเน็ตสะดุด: ลองใหม่เอง 3 ครั้ง แล้วค่อยให้แตะเอง
+function retryApp(){
+  var k='socbite.retry',n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1)}catch(e){n=3}
+  if(n<3)return setTimeout(function(){location.reload()},800*(n+1));
+  try{sessionStorage.removeItem(k)}catch(e){}
+  var p=document.querySelector('#screen .wait p');if(!p)return;
+  p.textContent='เน็ตสะดุด เปิดแอปไม่สำเร็จ';
+  var b=document.createElement('button');b.type='button';b.className='btn2';b.textContent='ลองใหม่';b.onclick=function(){location.reload()};p.after(b);
+}
+</script>
+<script type="module" src="js/main.js" onerror="retryApp()" onload="try{sessionStorage.removeItem('socbite.retry')}catch(e){}"></script>
 </body>
 </html>
