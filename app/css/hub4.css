@@ -246,3 +246,4 @@ body[data-step=hub] .top #sound{width:40px;height:40px;min-width:40px;border-rad
 .login .field .see:hover,.login .field .see:focus-visible{color:var(--accent)}
 .login .field .see[hidden]{display:none}
 .login .field:has(.see) input{padding-right:56px}
+.words .name2{display:flex;flex-wrap:wrap;justify-content:center;column-gap:.35em;max-width:100%;padding:0 14px;line-height:1.35}.words .name2 span{max-width:100%;overflow-wrap:anywhere}.words .name2:empty{display:none}.words h2.sm{font-size:20px}.words h2.xs{font-size:17px}

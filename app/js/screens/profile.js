@@ -14,6 +14,9 @@ const FACE = { w: 240, h: 240 };
 export function profile() {
   const p = account()?.profile;
   const name = p?.name ?? guestName();
+  // ชื่อกับนามสกุลแยกเป็นสองก้อน ชื่อยาวจึงตัดบรรทัดระหว่างกัน ไม่ตัดกลางคำ
+  const full = () => [h('span', {}, name), p?.last && h('span', {}, p.last)].filter(Boolean);
+  const long = Math.max(...[name, p?.last ?? ''].map((t) => t.replace(/[ัิ-ฺ็-๎]/g, '').length));
   const who = p ?? { room: L('ม.5/2','M.5/2'), sec: '2', no: '3', id: '90001' };   // ครูทดลองเห็นตัวอย่าง
   const banner = h('div', { class: 'banner', 'aria-hidden': 'true' });
   const round = h('span', { class: 'round' });
@@ -34,7 +37,7 @@ export function profile() {
     round.replaceChildren(face(edit, name, 'big'), h('i', { 'aria-hidden': 'true' }, icon('camera', 18)));
     const fact = (label, value) => h('div', {}, h('dt', {}, label), h('dd', { class: 'num' }, value));
     const reach = (mark, label, value) => h('li', { class: value ? null : 'none' }, icon(mark, 18), value ? [h('span', { class: 'sr' }, label), value] : L('ยังไม่ใส่'+label,label+' not set'));
-    words.replaceChildren(...[h('h2', {}, edit.nick || name), h('p', { class: 'mut' }, p ? (edit.nick ? p.name : '') : L('ทดลองใช้ · ข้อมูลด้านล่างเป็นตัวอย่าง','Preview · Sample information')),
+    words.replaceChildren(...[h('h2', { class: edit.nick ? null : `name2${long > 18 ? ' xs' : long > 13 ? ' sm' : ''}` }, edit.nick || full()), h('p', { class: 'mut name2' }, p ? (edit.nick ? full() : '') : L('ทดลองใช้ · ข้อมูลด้านล่างเป็นตัวอย่าง','Preview · Sample information')),
       edit.bio && h('p', { class: 'bio' }, `“${edit.bio}”`),
       h('dl', {}, fact(L('ชั้น','Class'), who.room), fact(L('ตอน','Section'), who.sec || '–'), fact(L('เลขที่','No.'), who.no), fact(L('เลขประจำตัว','Student ID'), who.id)),
       h('ul', { class: 'reach' }, reach('phone', L('เบอร์โทร','Phone'), edit.phone.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3')), reach('chat', L('ไอดีไลน์','LINE ID'), edit.line))].filter(Boolean));
