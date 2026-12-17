@@ -37,7 +37,7 @@ export function profile() {
     round.replaceChildren(face(edit, name, 'big'), h('i', { 'aria-hidden': 'true' }, icon('camera', 18)));
     const fact = (label, value) => h('div', {}, h('dt', {}, label), h('dd', { class: 'num' }, value));
     const reach = (mark, label, value) => h('li', { class: value ? null : 'none' }, icon(mark, 18), value ? [h('span', { class: 'sr' }, label), value] : L('ยังไม่ใส่'+label,label+' not set'));
-    words.replaceChildren(...[h('h2', { class: edit.nick ? null : `name2${long > 18 ? ' xs' : long > 13 ? ' sm' : ''}` }, edit.nick || full()), h('p', { class: 'mut name2' }, p ? (edit.nick ? full() : '') : L('ทดลองใช้ · ข้อมูลด้านล่างเป็นตัวอย่าง','Preview · Sample information')),
+    words.replaceChildren(...[h('h2', { class: `name2${long > 18 ? ' xs' : long > 13 ? ' sm' : ''}` }, full()), edit.nick && h('p', { class: 'mut nick' }, edit.nick), !p && h('p', { class: 'mut' }, L('ทดลองใช้ · ข้อมูลด้านล่างเป็นตัวอย่าง','Preview · Sample information')),
       edit.bio && h('p', { class: 'bio' }, `“${edit.bio}”`),
       h('dl', {}, fact(L('ชั้น','Class'), who.room), fact(L('ตอน','Section'), who.sec || '–'), fact(L('เลขที่','No.'), who.no), fact(L('เลขประจำตัว','Student ID'), who.id)),
       h('ul', { class: 'reach' }, reach('phone', L('เบอร์โทร','Phone'), edit.phone.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3')), reach('chat', L('ไอดีไลน์','LINE ID'), edit.line))].filter(Boolean));

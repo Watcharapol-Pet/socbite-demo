@@ -39,17 +39,22 @@ export async function rankingScreen({clips}){
    body.replaceChildren(h('p',{class:'card'},!classes&&room&&!room.rank?L('ครูปิดการแสดงอันดับรายบุคคล','Individual ranks are hidden'):L('ยังไม่มีข้อมูลอันดับ','No rankings available')));return
   }
   // แถวของเราขึ้นชื่อกับรูปของเราเอง เพื่อนยังเป็นชื่อแทน (ชีตส่งมาแค่ชื่อแทน เพื่อนจึงไม่เห็นชื่อเรา)
-  const own=!test&&!classes&&{...mine().edit,name:mine().edit.nick||account()?.profile.name||''};
-  const name=r=>(own&&r.self&&own.name||L(r.name,r.name.replace('ผู้เรียน ','Learner ').replace('ม.','M.')))+(r.self?L(' (เรา)',' (you)'):'');
-  const badge=r=>own&&r.self&&own.name?face(own,own.name,'rankBadge'):h('span',{class:'rankBadge'},name(r).replace(/^[เแโใไ]/,'').slice(0,1));
+  const own=!test&&!classes&&{...mine().edit,name:account()?.profile.name||'',last:account()?.profile.last||''};
+  // แถวของเรา: ชื่อ-นามสกุลเป็นหลัก ชื่อเล่นตัวเล็กใต้ชื่อ · แยกเป็นก้อน ชื่อยาวจึงตัดบรรทัดระหว่างชื่อกับนามสกุล
+  const long=own?Math.max(...[own.name,own.last].map(t=>t.replace(/[ัิ-ฺ็-๎]/g,'').length)):0;
+  const isOwn=r=>own&&r.self&&own.name;
+  const title=r=>isOwn(r)?h('span',{class:'own-name'+(long>15?' xs':long>12?' sm':'')},h('span',{},own.name),own.last&&h('span',{},own.last),h('span',{},L('(เรา)','(you)'))):name(r);
+  const nick=r=>isOwn(r)&&own.nick&&h('small',{class:'nick'},own.nick);
+  const name=r=>L(r.name,r.name.replace('ผู้เรียน ','Learner ').replace('ม.','M.'))+(r.self?L(' (เรา)',' (you)'):'');
+  const badge=r=>isOwn(r)?face(own,own.name,'rankBadge'):h('span',{class:'rankBadge'},name(r).replace(/^[เแโใไ]/,'').slice(0,1));
   const xp=r=>Number(r.xp).toLocaleString('en-US',{maximumFractionDigits:1})+' XP';
   const podium=!classes&&rows.length>=3;
   const out=[h('p',{class:'mut'},i===0?roomName:i===1?L('ทั้งระดับชั้น','Grade')+' · '+rows.length+L(' คน',' students'):L('XP เฉลี่ยต่อคน','Average XP per student'))];
   if(podium)out.push(h('div',{class:'podium'},[1,0,2].map(n=>{
-   const r=rows[n];return h('div',{class:'place p'+(r.rank-1)},h('img',{class:'place-medal',src:'assets/medals/place'+r.rank+'.svg',alt:'#'+r.rank}),badge(r),h('b',{},name(r)),i===1&&h('small',{},L(r.room,r.room.replace('ม.','M.'))),h('small',{},xp(r)),h('strong',{},'#'+r.rank))
+   const r=rows[n];return h('div',{class:'place p'+(r.rank-1)},h('img',{class:'place-medal',src:'assets/medals/place'+r.rank+'.svg',alt:'#'+r.rank}),badge(r),h('b',{},title(r)),nick(r),i===1&&h('small',{},L(r.room,r.room.replace('ม.','M.'))),h('small',{},xp(r)),h('strong',{},'#'+r.rank))
   })));
   out.push(h('ol',{class:'rank-table'},rows.slice(podium?3:0).filter(r=>i||r.rank<=10||r.self).map((r,index)=>h('li',{class:r.self?'own':''},
-    h('b',{},'#'+r.rank),!classes&&badge(r),h('div',{},h('strong',{},name(r)),i===1&&h('small',{},L(r.room,r.room.replace('ม.','M.'))),classes?h('div',{class:'meter'},h('i',{style:'--room-hue:'+['#b6ed51','#75d8b3','#84cddd','#c6bc85','#9bb6e1','#b3cf89'][index%6]+';width:'+100*r.xp/Math.max(1,rows[0].xp)+'%'})):h('small',{},L('เรียนจบ '+r.done+' คลิป',r.done+' completed'))),
+    h('b',{},'#'+r.rank),!classes&&badge(r),h('div',{},h('strong',{},title(r)),nick(r),i===1&&h('small',{},L(r.room,r.room.replace('ม.','M.'))),classes?h('div',{class:'meter'},h('i',{style:'--room-hue:'+['#b6ed51','#75d8b3','#84cddd','#c6bc85','#9bb6e1','#b3cf89'][index%6]+';width:'+100*r.xp/Math.max(1,rows[0].xp)+'%'})):h('small',{},L('เรียนจบ '+r.done+' คลิป',r.done+' completed'))),
     h('b',{},xp(r)+(classes?L('/คน',' / student'):''))))));
   out.push(h('p',{class:'mut'},classes?L('เรียงตาม XP เฉลี่ยต่อคน รวมสมาชิกทั้งห้อง','Average XP per student, including every class member'):i===1?L('รวมผู้เรียนทั้งระดับชั้น • XP เท่ากันได้อันดับเดียวกัน','All students in your grade · Tied XP shares a rank'):L('แสดง 10 อันดับแรกและอันดับของเรา • XP เท่ากันได้อันดับเดียวกัน','Top 10 and your rank · Equal XP shares a rank')));
   body.replaceChildren(...out)

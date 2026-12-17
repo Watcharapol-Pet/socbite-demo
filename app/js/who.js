@@ -9,7 +9,7 @@ const STATUS = { saved: 'บันทึกแล้ว', sending: 'กำลั
 // รูปโปรไฟล์ ถ้าไม่มีใช้ตัวอักษรแรกของชื่อ (ข้ามสระหน้า)
 export function face({ nick, photo }, name, cls = '') {
   if (photo) return h('img', { class: `avatar ${cls}`, src: photo, alt: '', decoding: 'sync', width: 100, height: 100 });
-  return h('span', { class: `avatar ${cls}`, 'aria-hidden': 'true' }, (nick || name).replace(/^[เแโใไ]/, '')[0] ?? '?');
+  return h('span', { class: `avatar ${cls}`, 'aria-hidden': 'true' }, (name || nick).replace(/^[เแโใไ]/, '')[0] ?? '?');
 }
 
 // ชั้น ตอน เลขที่ · เลขที่เริ่ม 1 ใหม่ในแต่ละตอน บางห้องไม่แบ่งตอน
