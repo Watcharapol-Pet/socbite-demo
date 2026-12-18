@@ -2,7 +2,7 @@
 <html lang="th" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>if(top===self&&matchMedia('(min-width:700px) and (min-height:500px)').matches)location.replace('../#'+encodeURIComponent('app/'+location.pathname.split('/').pop().replace('index.html','')+location.search+location.hash))</script><title>SocBite</title>
 <meta name="description" content="บทเรียนสังคมศึกษาคลิปสั้น เรียนทีละคำ">
 <meta name="theme-color" content="#0C0E0B">
@@ -33,10 +33,13 @@
   <button type="button" class="icon-btn" id="sound"></button>
 
 </header>
-<main id="screen" tabindex="-1"><div class="wait"><img class="biting" src="assets/loader.svg" alt="" width="120" height="120"><p role="status">กำลังเปิดบทเรียน…</p></div></main>
+<main id="screen" tabindex="-1"><div class="wait"><img class="biting" src="assets/loader.svg" alt="" width="84" height="84"><p role="status">กำลังเปิดบทเรียน…</p></div></main>
 <nav id="nav" aria-label="เมนูหลัก" hidden></nav>
 <noscript>ต้องเปิดใช้ JavaScript จึงจะเรียนได้</noscript>
 <script>
+// ล็อกการซูม: iPhone ไม่ฟังคำสั่งใน viewport จึงกันนิ้วถ่างเองด้วย
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
 // ไฟล์มาไม่ครบเพราะเน็ตสะดุด: ลองใหม่เอง 3 ครั้ง แล้วค่อยให้แตะเอง
 function retryApp(){
   var k='socbite.retry',n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1)}catch(e){n=3}

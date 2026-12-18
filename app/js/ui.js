@@ -77,7 +77,7 @@ export const coins = () => h('div', { class: 'coins', 'aria-hidden': 'true' }, A
 }));
 
 // หน้ารอแบบเดียวกันทั้งแอป: โลโก้ถูกกัดทีละคำ (ตัวโลโก้อยู่ใน loader.svg) (status ส่งเป็นข้อความหรือ element ก็ได้)
-export const biting = (size = 120) => h('img', { class: 'biting', src: new URL('../assets/loader.svg', import.meta.url).href, alt: '', width: size, height: size });
+export const biting = (size = 84) => h('img', { class: 'biting', src: new URL('../assets/loader.svg', import.meta.url).href, alt: '', width: size, height: size });
 export const waiting = (status, { title, hint } = {}) => h('div', { class: 'wait' }, biting(),
   title && h('h1', {}, title), status instanceof Node ? status : h('p', { role: 'status' }, status),
   hint && h('p', { class: 'safe' }, hint));

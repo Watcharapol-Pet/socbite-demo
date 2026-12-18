@@ -96,7 +96,7 @@ body[data-step=video] .trial~main#screen{height:calc(100dvh - 40px - env(safe-ar
 
 /* ===== หน้ารอ: กัดทีละคำ ใช้แบบเดียวกันทั้งแอป ===== */
 .biting { display: block; pointer-events: none; }
-.wait { margin: auto; display: grid; gap: 10px; justify-items: center; max-width: 340px; padding: 24px 12px 56px; text-align: center; animation: wait-in .35s ease-out .12s both; }
+.wait { /* ตรึงกลางจอ แถบบนเปลี่ยนแล้วไม่ขยับ */ position: fixed; inset: 0; z-index: 5; height: max-content; width: min(340px, 100% - 24px); margin: auto; display: grid; gap: 10px; justify-items: center; padding: 24px 12px 56px; text-align: center; animation: wait-in .35s ease-out .12s both; }
 .wait h1 { font-size: 24px; line-height: 1.35; }
 .wait [role="status"] { font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--fg); }
 .wait .safe { color: var(--mut); font-size: 14.5px; line-height: 1.5; text-wrap: balance; }
@@ -104,5 +104,7 @@ body[data-step=video] .trial~main#screen{height:calc(100dvh - 40px - env(safe-ar
 .tc-empty:has(.biting) { display: grid; gap: 6px; justify-items: center; }
 .opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 6px; background: rgba(9,11,8,.82); color: #fff; font-weight: 600; pointer-events: none; }
 .opening[hidden] { display: none; }
-@keyframes wait-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes wait-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .wait { animation: none; } }
+/* ไม่ให้แตะสองทีแล้วซูม และไม่ให้ตัวอักษรขยายเองเมื่อหมุนจอ */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}

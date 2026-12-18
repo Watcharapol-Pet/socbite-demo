@@ -27,7 +27,7 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
   const holder = h('div', { class: 'holder' });
   const shield = h('button', { type: 'button', class: 'shield', onclick: revealMenu });
   const badge = h('p', { class: 'replay-badge', hidden: true }, icon('back', 16), 'กำลังย้อนดู');
-  const opening = h('div', { class: 'opening' }, biting(96), h('p', { role: 'status' }, 'กำลังเปิดคลิป…'));   // บังแค่ช่วงรอตัวเล่น แตะทะลุได้
+  const opening = h('div', { class: 'opening' }, biting(72), h('p', { role: 'status' }, 'กำลังเปิดคลิป…'));   // บังแค่ช่วงรอตัวเล่น แตะทะลุได้
   const stage = h('div', { class: 'stage', style: `background-image:url(${lesson.covers.tall})` }, holder, shield, badge, opening);
 
   const fill = h('div', { class: 'fill' });
