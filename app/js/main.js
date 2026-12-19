@@ -195,6 +195,11 @@ function openLogin(notice) {
   document.documentElement.lang=L('th','en'); document.title=L('เข้าสู่ระบบ','Sign in')+' · SocBite';
   view.replaceChildren(loginScreen({
     teacher: params.get('login')==='teacher',
+    // สลับครู/นักเรียนในหน้าเดิม ไม่โหลดหน้าใหม่ (เดิมโหลดใหม่ → มีแถบโหลดของ Chrome และหน้าวูบ)
+    swap: (who) => {
+      if (who === 'teacher' && teacherToken()) { location.search = '?login=teacher'; return; }
+      history.replaceState(null, '', `${location.pathname}?login=${who}`); params.set('login', who); openLogin();
+    },
     teach: (r) => { keepTeacher(r.token); history.replaceState(null, '', `${location.pathname}?teacher`); teacher(r.data); },
     notice,
     leave: isTrial && (() => { location.href = here; }),

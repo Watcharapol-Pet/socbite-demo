@@ -46,13 +46,13 @@ function digits(label, max, props = {}) {
 }
 
 // done({ token, profile, progress }, remember) เมื่อเข้าได้
-export function loginScreen({ done, teach, notice, leave, teacher=false }) {
+export function loginScreen({ done, teach, notice, leave, teacher=false, swap }) {
   const root = h('section', { class: 'login' });
   const trial=!!leave&&!API;
   // หัวหน้า: ปุ่มกลับวงกลมซ้าย โลโก้กลาง · ขวาบนเป็นปุ่ม ⋯ ซ่อนทางเข้าอีกบทบาทไว้ (นักเรียนไม่ต้องเห็นปุ่มครู) · ไม่มีปุ่มเสียงในหน้านี้
   const back=h('a',{class:'gate-back',href:'premiere.html','aria-label':L('กลับหน้าแรก','Back to start')},icon('next',20));
   const brand=h('div',{class:'gate-brand'},h('img',{src:'assets/lime.svg',width:34,height:34,alt:''}),'Soc',h('span',{},'Bite'));
-  const role=(me,label,ic)=>h('a',{href:'./?login='+me,'aria-label':label,'aria-current':(me==='teacher')===teacher?'page':null},icon(ic,18));
+  const role=(me,label,ic)=>h('a',{href:'./?login='+me,'aria-label':label,'aria-current':(me==='teacher')===teacher?'page':null,onclick:e=>{if(!swap||(me==='teacher')===teacher)return e.preventDefault();e.preventDefault();swap(me)}},icon(ic,18));
   const roles=h('nav',{class:'gate-mini','aria-label':L('เลือกผู้ใช้','Choose who you are')},role('teacher',L('ครู','Teacher'),'lessons'),role('student',L('นักเรียน','Student'),'me'));
   const mast=h('header',{class:'gate-mast'},back,brand,roles);
   let remember = true;

@@ -276,9 +276,9 @@ body:has(.wait) :is(header.top,#nav,.trial){visibility:hidden}
 .login .gate-mast .gate-back{justify-self:start;display:grid;place-items:center;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 /* หน้าเข้าสู่ระบบอยู่กลางจอ โดยวัดจากความสูงจอแบบคงที่ (svh) จอเปลี่ยนความสูงตอนเปิดแอป หน้าก็ไม่เด้ง */
 body[data-step=login] main#screen{min-height:0;padding-top:0;padding-bottom:0}
-body[data-step=login] .login{box-sizing:border-box;min-height:100svh;align-content:center;padding:max(12px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom))}
-/* จอสูง: ยกขึ้นเหนือกึ่งกลางนิดหนึ่งให้ตามองว่าอยู่กลางพอดี (ครูทัก 2569-12-19 ว่าดูต่ำ) · จอเตี้ยไม่ยก จะได้ไม่ล้น */
-@media (min-height:720px){body[data-step=login] .login{padding-bottom:calc(max(16px,env(safe-area-inset-bottom)) + env(safe-area-inset-top) + 7svh)}}
+/* หน้าเข้าสู่ระบบ: หัวหน้า (ปุ่มกลับ โลโก้ สวิตช์) อยู่ตำแหน่งเดียวกันทั้งหน้าครูและนักเรียน
+   วางจากด้านบนตามความสูงจอ (กล่องสูงราว 700px) ยกเหนือกึ่งกลางนิดหนึ่ง · จอเตี้ยชิดบน (ครูทัก 2569-12-19) */
+body[data-step=login] .login{box-sizing:border-box;min-height:100svh;align-content:start;padding:max(12px + env(safe-area-inset-top),calc((100svh - 700px) * .4)) 0 max(16px,env(safe-area-inset-bottom))}
 /* จอสูงพอ หน้าเข้าสู่ระบบไม่ต้องเลื่อน: ล็อกไม่ให้เลื่อนขึ้นลง แม้กลับมาจากหน้าอื่น (จอเตี้ยยังเลื่อนได้ ปุ่มล่างจะได้ไม่หาย) */
 @media (min-height:720px){html:has(body[data-step=login]),body[data-step=login]{overflow:hidden}}
 /* ภาษาอังกฤษ (EN) ปุ่มภาษาไม่มีแสง · ภาษาไทยมีแสงเขียว */

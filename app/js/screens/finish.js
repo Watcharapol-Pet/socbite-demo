@@ -70,6 +70,12 @@ export function finishScreen(lesson, { session, go, restart }) {
       : view === 'under' ? `ไม่ผิดเลย ${clean}/${tried.length} ข้อ เก่งกว่าที่คิดนะครับ` : '';
     const unsure = view !== 'under' && (state.confidence <= 3 || view === 'over');
     const { nextEp } = lesson;
+    // เตรียมคลิปถัดไปไว้ก่อน แตะแล้วขึ้นทันที ไม่มีแถบโหลดของเบราว์เซอร์
+    if (nextEp && HTMLScriptElement.supports?.('speculationrules')) {
+      const s = document.createElement('script'); s.type = 'speculationrules';
+      s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [`?ep=${nextEp.ep}`], eagerness: 'immediate' }] });
+      document.head.append(s);
+    }
     const cardPrimary = unsure || !nextEp;
     const toNext = nextEp && h('button', { type: 'button', class: cardPrimary ? 'btn2 next' : 'btn next', onclick: () => { location.search = `?ep=${nextEp.ep}`; } },
       icon('play', 22), h('span', {}, `คลิปต่อไป: ${nextEp.title}`));
