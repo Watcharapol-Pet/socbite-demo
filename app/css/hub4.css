@@ -133,8 +133,8 @@ body:not([data-step=hub]) .top .steps{min-width:48px}
 .podium .place .rankBadge{border-color:var(--award)}
 .podium .place strong{background:linear-gradient(color-mix(in srgb,var(--award) 25%,transparent),transparent);color:var(--award)}
 .podium .place b{color:var(--fg)}
-.place .place-medal{width:42px;height:47px;filter:drop-shadow(0 4px 6px #0003)}
-.p0 .place-medal{width:52px;height:58px}
+.place .place-medal{width:46px;height:58px;filter:drop-shadow(0 4px 6px #0003)}
+.p0 .place-medal{width:58px;height:72px}
 :root[data-theme=light] .podium .place strong{color:var(--fg)}
 @media(max-width:360px){.my-dashboard .scoreLabel{font-size:13px;padding-right:32px}.my-dashboard .scoreLabel img{width:31px;height:31px;right:0}.rank-table li{gap:6px}}
 /* Premiere sign-in */
@@ -263,3 +263,5 @@ body[data-step=hub] .top #sound{width:40px;height:40px;min-width:40px;border-rad
 @keyframes medal-swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.podium .place-medal{animation:none}}
 
+/* หน้าโหลด: ซ่อนแถบบนและเมนูล่าง เหลือแค่โลโก้กลางจอ (ใช้ visibility หน้าจึงไม่ขยับ) */
+body:has(.wait) :is(header.top,#nav,.trial){visibility:hidden}
