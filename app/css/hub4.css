@@ -9,9 +9,9 @@ body[data-step=hub][data-hub=home] .top{display:flex;align-items:center;width:10
 .mini-profile{display:block;text-decoration:none;flex:none;border-radius:50%;border:2px solid var(--fresh);padding:2px}
 .mini-profile .avatar{width:35px;height:35px;border-radius:50%;background:var(--track);color:var(--fresh);font-size:17px;object-fit:cover}
 .rank-toggle{display:flex;padding:4px;gap:3px;border-radius:15px;background:var(--card);border:1px solid var(--line)}
-.rank-toggle button{color:var(--mut);background:none;border:none;border-radius:11px;padding:8px;font-size:13px;font-weight:700}
+.rank-toggle button{color:var(--mut);background:none;border:none;border-radius:11px;font-size:13px;font-weight:700}
 .rank-toggle button[aria-pressed=true]{background:#b6ff00;color:#11160c}
-.exam-body{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;background:var(--card);border:1px solid var(--line);padding:12px 0;border-radius:18px}
+.exam-body{display:grid;align-items:center;background:var(--card);border:1px solid var(--line);padding:12px 0;border-radius:18px}
 .exam-tile{display:flex;align-items:center;justify-content:space-between;min-width:0;padding-inline:12px;gap:6px;line-height:1.4}
 .exam-tile+.exam-tile{border-left:1px solid var(--line)}.exam-body div.exam-tile{color:var(--mut)}
 .exam-tile b{font-size:15px}.exam-tile small{display:block;font-size:12px;color:var(--mut)}
@@ -33,12 +33,12 @@ body[data-step=hub][data-hub=home] .top{display:flex;align-items:center;width:10
 .p0 strong{height:86px;color:var(--fresh);background:linear-gradient(#b6ff0040,transparent)}
 .p2 strong{height:46px;background:linear-gradient(#cc815444,transparent)}
 .rank-table{margin-bottom:12px;background:var(--card);border-radius:17px;padding:6px}
-.rank-table li{display:flex;align-items:center;gap:10px;padding:12px 8px;border-radius:11px}
+.rank-table li{display:flex;align-items:center;padding:12px 8px;border-radius:11px}
 .rank-table li>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .rank-table li>b:first-child{width:32px;color:var(--mut)}
 .rank-table li>b:last-child{font-size:14px}
 .rank-table .own{background:#b6ff0012;box-shadow:inset 0 0 0 1px var(--fresh);color:var(--fresh)}
-.rank-table .meter{height:5px;margin-top:5px}.rank-table .meter i{background:var(--fresh)}
+.rank-table .meter{margin-top:5px}
 .rank-list p{font-size:14px;padding:12px}
 /* R5 • Same navigation treatment as R3, five equal destinations. */
 body[data-step=hub]{--nav:calc(64px + env(safe-area-inset-bottom))}
@@ -65,7 +65,7 @@ body[data-step=hub]:not([data-hub=home]) .hub .title p{margin-right:calc(-1 * mi
 @media(max-width:370px){body[data-hub=home] .top #fire:not([hidden]){order:5;margin-left:auto}.home-logo{font-size:18px}}
 .my-dashboard{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .my-dashboard .stat .big b,.me-page .nums .num,.my-dashboard .times .big b{color:var(--fg);-webkit-text-fill-color:currentColor;background:none}
-.me-page .nums .card:first-child b,.my-dashboard .stat.learn .big b{color:var(--fresh)}
+
 .my-dashboard .times,.my-dashboard .resultsPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:12px;border-radius:17px}
 .my-dashboard .times>div{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:0 10px 0 0;gap:7px}
 .my-dashboard .times>div+div,.my-dashboard .scoreRow.post{border-top:0;border-left:1px solid var(--line);padding:0 0 0 10px}
@@ -80,7 +80,7 @@ body[data-step=hub]:not([data-hub=home]) .hub .title p{margin-right:calc(-1 * mi
 .my-dashboard .resultsPanel :is(header,p){grid-column:1/-1}
 .my-dashboard .resultsPanel header{margin-bottom:9px}
 .my-dashboard .resultsPanel p{margin-top:8px}
-.my-dashboard .scoreRow{grid-template-columns:1fr;gap:5px;padding-right:10px}
+.my-dashboard .scoreRow{gap:5px;padding-right:10px}
 .my-dashboard .scoreRow :is(strong,small){justify-self:start;color:var(--fg)}
 .my-dashboard .scoreRow .meter{height:5px;grid-row:3}
 .my-dashboard .scoreRow strong{min-height:32px}
@@ -140,7 +140,7 @@ body:not([data-step=hub]) .top .steps{min-width:48px}
 /* Premiere sign-in */
 body[data-step=login] .top{display:none}
 body[data-step=login]{background:radial-gradient(ellipse at 50% 0%,#afff0012,transparent 55%),var(--bg)}
-body[data-step=login] .login{padding:18px 0 32px;gap:24px;align-content:center}
+body[data-step=login] .login{padding:18px 0 32px;gap:24px}
 .login .gate-mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px}
 .gate-mast a{display:flex;gap:4px;min-height:44px;align-items:center;color:var(--mut);font-weight:600;font-size:14px;text-decoration:none}
 .gate-mast a:last-child{justify-self:end;color:var(--accent)}
@@ -218,8 +218,6 @@ body[data-step=exam] .late{background:var(--bad-bg)}
 .top #sound,.sound-btn{display:grid!important;place-items:center;color:var(--accent)}
 body[data-step=video] .top #sound,body[data-step=login] .top #sound{display:none!important}
 body[data-step=hub] .top #sound{width:40px;height:40px;min-width:40px;border-radius:50%;padding:0;margin:0;background:var(--card);border:1px solid var(--line)}
-.gate-end{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-.gate-end .sound-btn{width:40px;height:40px;background:none;border:1px solid var(--line)}
 .tc-tools{display:flex;gap:8px}
 
 /* หน้าเป้าหมาย: เวลา จุดหยุด XP ชิดใต้ปก แถวเดียวกับเลขตอน */
@@ -275,11 +273,12 @@ body:has(.wait) :is(header.top,#nav,.trial){visibility:hidden}
 .gate-mini{justify-self:end;display:flex;gap:2px;padding:3px;border-radius:99px;background:#141712;border:1px solid #b6ff0040;box-shadow:0 0 12px #b6ff0020}
 .login .gate-mini a{display:grid;place-items:center;width:34px;height:34px;min-height:0;border-radius:50%;color:#5f665a;transition:background .2s,color .2s}
 .login .gate-mini a[aria-current=page]{background:#b6ff00;color:#0c0e0b;box-shadow:0 0 10px #b6ff0070}
-.gate-top{display:grid;gap:12px}
 .login .gate-mast .gate-back{justify-self:start;display:grid;place-items:center;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 /* หน้าเข้าสู่ระบบอยู่กลางจอ โดยวัดจากความสูงจอแบบคงที่ (svh) จอเปลี่ยนความสูงตอนเปิดแอป หน้าก็ไม่เด้ง */
 body[data-step=login] main#screen{min-height:0;padding-top:0;padding-bottom:0}
 body[data-step=login] .login{box-sizing:border-box;min-height:100svh;align-content:center;padding:max(12px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom))}
+/* จอสูง: ยกขึ้นเหนือกึ่งกลางนิดหนึ่งให้ตามองว่าอยู่กลางพอดี (ครูทัก 2569-12-19 ว่าดูต่ำ) · จอเตี้ยไม่ยก จะได้ไม่ล้น */
+@media (min-height:720px){body[data-step=login] .login{padding-bottom:calc(max(16px,env(safe-area-inset-bottom)) + env(safe-area-inset-top) + 7svh)}}
 /* จอสูงพอ หน้าเข้าสู่ระบบไม่ต้องเลื่อน: ล็อกไม่ให้เลื่อนขึ้นลง แม้กลับมาจากหน้าอื่น (จอเตี้ยยังเลื่อนได้ ปุ่มล่างจะได้ไม่หาย) */
 @media (min-height:720px){html:has(body[data-step=login]),body[data-step=login]{overflow:hidden}}
 /* ภาษาอังกฤษ (EN) ปุ่มภาษาไม่มีแสง · ภาษาไทยมีแสงเขียว */
