@@ -112,3 +112,5 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 *{-webkit-tap-highlight-color:transparent}
 :focus:not(:focus-visible){outline:none}
 :where(button,a,[role=button],summary,label,select):active{filter:brightness(.85)}
+/* ไม่ให้จอยืดเด้งเวลาปัดเกินขอบ (Android) และไม่ดึงลงเพื่อรีเฟรช */
+html,body{overscroll-behavior:none}
