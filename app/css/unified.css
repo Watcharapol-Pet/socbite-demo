@@ -108,3 +108,7 @@ body[data-step=video] .trial~main#screen{height:calc(100dvh - 40px - env(safe-ar
 @media (prefers-reduced-motion: reduce) { .wait { animation: none; } }
 /* ไม่ให้แตะสองทีแล้วซูม และไม่ให้ตัวอักษรขยายเองเมื่อหมุนจอ */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* ตอนแตะ: ไม่ให้มือถือขึ้นกรอบสี่เหลี่ยมสีฟ้า ใช้ปุ่มหรี่ลงนิดหนึ่งแทน · คนใช้แป้นพิมพ์ยังเห็นกรอบตามปกติ */
+*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+:where(button,a,[role=button],summary,label,select):active{filter:brightness(.85)}
