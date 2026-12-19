@@ -133,8 +133,8 @@ body:not([data-step=hub]) .top .steps{min-width:48px}
 .podium .place .rankBadge{border-color:var(--award)}
 .podium .place strong{background:linear-gradient(color-mix(in srgb,var(--award) 25%,transparent),transparent);color:var(--award)}
 .podium .place b{color:var(--fg)}
-.place .place-medal{width:46px;height:58px;filter:drop-shadow(0 4px 6px #0003)}
-.p0 .place-medal{width:58px;height:72px}
+.place .place-medal{width:56px;height:70px;filter:drop-shadow(0 4px 6px #0003)}
+.p0 .place-medal{width:70px;height:88px}
 :root[data-theme=light] .podium .place strong{color:var(--fg)}
 @media(max-width:360px){.my-dashboard .scoreLabel{font-size:13px;padding-right:32px}.my-dashboard .scoreLabel img{width:31px;height:31px;right:0}.rank-table li{gap:6px}}
 /* Premiere sign-in */
@@ -265,3 +265,19 @@ body[data-step=hub] .top #sound{width:40px;height:40px;min-width:40px;border-rad
 
 /* หน้าโหลด: ซ่อนแถบบนและเมนูล่าง เหลือแค่โลโก้กลางจอ (ใช้ visibility หน้าจึงไม่ขยับ) */
 body:has(.wait) :is(header.top,#nav,.trial){visibility:hidden}
+/* ถ้วยอันดับ: เงาสะท้อนแสงวิ่งผ่านทั้งถ้วยแบบเดียวกับการ์ด (ตัดตามรูปถ้วย) */
+.place-medal{position:relative;display:block}.place-medal img{display:block;width:100%;height:100%}
+.place-medal::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff12 42%,#ffffffa0 49%,#e8ffd040 53%,transparent 63%) no-repeat;background-size:300% 100%;background-position:120% 0;-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat;animation:trophy-glint 4.8s ease-in-out 1.4s infinite}
+.place.p1 .place-medal::after{animation-delay:2s}.place.p2 .place-medal::after{animation-delay:2.6s}
+@keyframes trophy-glint{0%{background-position:120% 0}30%,100%{background-position:-20% 0}}
+@media (prefers-reduced-motion:reduce){.place-medal::after{animation:none;display:none}}
+/* หน้าเข้าสู่ระบบ: ปุ่มกลับวงกลม + ปุ่มสลับนักเรียน | ครู */
+.gate-mini{justify-self:end;display:flex;gap:2px;padding:3px;border-radius:99px;background:#141712;border:1px solid #b6ff0040;box-shadow:0 0 12px #b6ff0020}
+.login .gate-mini a{display:grid;place-items:center;width:34px;height:34px;min-height:0;border-radius:50%;color:#5f665a;transition:background .2s,color .2s}
+.login .gate-mini a[aria-current=page]{background:#b6ff00;color:#0c0e0b;box-shadow:0 0 10px #b6ff0070}
+.gate-top{display:grid;gap:12px}
+.login .gate-mast .gate-back{justify-self:start;display:grid;place-items:center;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+/* หน้าเข้าสู่ระบบอยู่กลางจอ โดยวัดจากความสูงจอแบบคงที่ (svh) จอเปลี่ยนความสูงตอนเปิดแอป หน้าก็ไม่เด้ง */
+body[data-step=login] main#screen{min-height:0;padding-top:0;padding-bottom:0}
+body[data-step=login] .login{box-sizing:border-box;min-height:100svh;align-content:center;padding:max(12px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom))}
+
