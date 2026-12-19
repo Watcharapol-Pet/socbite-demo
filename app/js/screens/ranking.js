@@ -5,6 +5,8 @@ import {guest} from '../teacher.js';
 import {askRoom,lastRoom} from '../room.js';
 import {mine} from '../me.js';
 import {face} from '../who.js';
+import {confetti} from '../confetti.js';
+import {play} from '../sound.js';
 export const demo=()=>guest&&!account();
 export const sampleRoom={rank:{now:7,of:10,xp:280},goal:{percent:62,target:80}};
 export function ranked(rows){
@@ -60,6 +62,8 @@ export async function rankingScreen({clips}){
   body.replaceChildren(...out)
  }
  labels.forEach((label,i)=>bar.append(h('button',{type:'button',onclick:()=>select(i)},label)));select(location.hash.endsWith('?rooms')?2:0);
+ // เปิดหน้าอันดับที่มีโพเดียม: ริบบิ้นโปรยพร้อมเสียงยินดี (ครั้งเดียวต่อการเปิดหน้า)
+ if(body.querySelector('.podium'))setTimeout(()=>{if(root.isConnected){confetti();play('cheer')}},350);
  if(old&&room===old)askRoom(clips.length).then(r=>{if(r&&JSON.stringify(r)!==JSON.stringify(old)){room=r;data=r.leaderboard;select(tab)}});
  return root
 }

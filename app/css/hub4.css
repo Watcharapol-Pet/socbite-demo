@@ -133,8 +133,8 @@ body:not([data-step=hub]) .top .steps{min-width:48px}
 .podium .place .rankBadge{border-color:var(--award)}
 .podium .place strong{background:linear-gradient(color-mix(in srgb,var(--award) 25%,transparent),transparent);color:var(--award)}
 .podium .place b{color:var(--fg)}
-.place .place-medal{width:38px;height:43px;filter:drop-shadow(0 4px 6px #0003)}
-.p0 .place-medal{width:46px;height:52px}
+.place .place-medal{width:42px;height:47px;filter:drop-shadow(0 4px 6px #0003)}
+.p0 .place-medal{width:52px;height:58px}
 :root[data-theme=light] .podium .place strong{color:var(--fg)}
 @media(max-width:360px){.my-dashboard .scoreLabel{font-size:13px;padding-right:32px}.my-dashboard .scoreLabel img{width:31px;height:31px;right:0}.rank-table li{gap:6px}}
 /* Premiere sign-in */
@@ -249,3 +249,17 @@ body[data-step=hub] .top #sound{width:40px;height:40px;min-width:40px;border-rad
 .words .name2{display:flex;flex-wrap:wrap;justify-content:center;column-gap:.35em;max-width:100%;padding:0 14px;line-height:1.35}.words .name2 span{max-width:100%;overflow-wrap:anywhere}.words .name2:empty{display:none}.words h2.sm{font-size:20px}.words h2.xs{font-size:17px}
 .own-name{display:inline-flex;flex-wrap:wrap;column-gap:.3em;max-width:100%;line-height:1.3}.own-name>span{max-width:100%;overflow-wrap:anywhere}.place b:has(.own-name){white-space:normal;text-align:center}.place .own-name{justify-content:center;font-size:14px}.words .nick{font-size:15px;max-width:100%;overflow-wrap:anywhere}
 .place .own-name.sm{font-size:12.5px}.place .own-name.xs{font-size:11px}
+/* ปุ่มบนหัวจอ: เสียงเปิด = แสงเขียว ปิด = ไม่มีแสง · ภาษาเขียวเสมอ · แจ้งเตือนมีเรื่องใหม่ = แสงเขียว */
+:is(#sound,.sound-btn).on,.top .language,.top #bell.has{color:#b6ff00!important;border:1px solid #b6ff0070!important;box-shadow:0 0 12px #b6ff0040,inset 0 0 8px #b6ff0018}
+:is(#sound,.sound-btn):not(.on){color:var(--mut)!important;box-shadow:none}
+.language{color:#b6ff00;border-color:#b6ff0070;box-shadow:0 0 12px #b6ff0040,inset 0 0 8px #b6ff0018}
+/* ริบบิ้นโปรย และเหรียญบนโพเดียม: เด้งเข้าทีละเหรียญ (3 → 2 → 1) แล้วแกว่งเบา ๆ */
+.confetti{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:60}
+.podium .place-medal{transform-origin:50% 0;animation:medal-in .6s cubic-bezier(.3,1.6,.5,1) both,medal-swing 3.2s ease-in-out .8s infinite}
+.podium .place.p0 .place-medal{animation-delay:.55s,1.2s;filter:drop-shadow(0 0 10px #ffd84a90) drop-shadow(0 4px 6px #0005)}
+.podium .place.p1 .place-medal{animation-delay:.3s,1s;filter:drop-shadow(0 0 7px #dfe7ec70) drop-shadow(0 4px 6px #0005)}
+.podium .place.p2 .place-medal{animation-delay:.1s,.9s;filter:drop-shadow(0 0 7px #e9a46a70) drop-shadow(0 4px 6px #0005)}
+@keyframes medal-in{from{opacity:0;transform:translateY(-14px) scale(.3)}}
+@keyframes medal-swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.podium .place-medal{animation:none}}
+

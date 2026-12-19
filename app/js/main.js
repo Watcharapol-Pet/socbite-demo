@@ -110,6 +110,7 @@ document.getElementById('home').append(icon('home', 22));
 const soundBtn = document.getElementById('sound');
 const paintSound = () => {
   soundBtn.replaceChildren(icon(soundOn() ? 'sound' : 'mute', 22));
+  soundBtn.classList.toggle('on', soundOn());   // เปิดเสียง = มีแสง
   soundBtn.setAttribute('aria-label', soundOn() ? 'ปิดเสียงทั้งหมด' : 'เปิดเสียง');
 };
 soundBtn.addEventListener('click', toggleSound);

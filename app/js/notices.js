@@ -73,6 +73,7 @@ export function collect(me) {
 export function paintBell(btn, list) {
   const n = list.filter((x) => !x.read).length;
   btn.hidden = false;
+  btn.classList.toggle('has', n > 0);   // มีเรื่องใหม่ = มีแสง
   btn.replaceChildren(icon('bell', 22), n ? h('b', { class: 'num' }, n > 9 ? '9+' : n) : '');
   btn.setAttribute('aria-label', n ? L(`แจ้งเตือนใหม่ ${n} เรื่อง`,n+" new notifications") : L('แจ้งเตือน','Notifications'));
 }
