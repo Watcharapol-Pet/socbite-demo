@@ -280,4 +280,8 @@ body:has(.wait) :is(header.top,#nav,.trial){visibility:hidden}
 /* หน้าเข้าสู่ระบบอยู่กลางจอ โดยวัดจากความสูงจอแบบคงที่ (svh) จอเปลี่ยนความสูงตอนเปิดแอป หน้าก็ไม่เด้ง */
 body[data-step=login] main#screen{min-height:0;padding-top:0;padding-bottom:0}
 body[data-step=login] .login{box-sizing:border-box;min-height:100svh;align-content:center;padding:max(12px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom))}
+/* จอสูงพอ หน้าเข้าสู่ระบบไม่ต้องเลื่อน: ล็อกไม่ให้เลื่อนขึ้นลง แม้กลับมาจากหน้าอื่น (จอเตี้ยยังเลื่อนได้ ปุ่มล่างจะได้ไม่หาย) */
+@media (min-height:720px){html:has(body[data-step=login]),body[data-step=login]{overflow:hidden}}
+/* ภาษาอังกฤษ (EN) ปุ่มภาษาไม่มีแสง · ภาษาไทยมีแสงเขียว */
+html:lang(en) .top .language{color:var(--mut)!important;border:1px solid var(--line)!important;box-shadow:none!important}
 

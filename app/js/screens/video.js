@@ -2,6 +2,7 @@ import { feedback } from './feedback.js';
 import { timer as thinkTimer } from '../timing.js';
 import { coachOf } from '../coach.js';
 import { h, icon, clock, biting } from '../ui.js';
+import { L } from '../lang.js';
 import { createPlayer } from '../player.js';
 import { play as sound } from '../sound.js';
 
@@ -28,7 +29,10 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
   const shield = h('button', { type: 'button', class: 'shield', onclick: revealMenu });
   const badge = h('p', { class: 'replay-badge', hidden: true }, icon('back', 16), 'กำลังย้อนดู');
   const opening = h('div', { class: 'opening' }, biting(72), h('p', { role: 'status' }, 'กำลังเปิดคลิป…'));   // บังแค่ช่วงรอตัวเล่น แตะทะลุได้
-  const stage = h('div', { class: 'stage', style: `background-image:url(${lesson.covers.tall})` }, holder, shield, badge, opening);
+  // Safari (iPhone/iPad) ไม่ให้คลิปมีเสียงเล่นเอง ถ้าเปิดแล้วยังไม่เล่น ขึ้นปุ่มบอกให้แตะ · ปุ่มนี้แตะทะลุถึงตัวคลิป (YouTube เล่นเมื่อแตะตัวคลิปเท่านั้น)
+  const tapHint = h('div', { class: 'tap-start', hidden: true, 'aria-hidden': 'true' }, h('span', {}, icon('play', 34)), h('p', {}, L('แตะเพื่อเริ่มคลิป', 'Tap to start')));
+  let hintTimer = 0;
+  const stage = h('div', { class: 'stage', style: `background-image:url(${lesson.covers.tall})` }, holder, shield, badge, opening, tapHint);
 
   const fill = h('div', { class: 'fill' });
   const marks = stops.map((s) => h('i', { style: `left:${(s.at / duration) * 100}%` }));
@@ -58,9 +62,10 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
     root.classList.remove('asking');
     stage.inert=false;
     player = playerFactory(holder, lesson.source, clip.at, {
-      ready() { opening.hidden = true; player.play(); },
+      ready() { opening.hidden = true; player.play(); clearTimeout(hintTimer); hintTimer = setTimeout(() => { if (mode === 'loading' && state !== 'playing') tapHint.hidden = false; }, 1200); },
       state(s) {
         state = s;
+        if (s === 'playing') { clearTimeout(hintTimer); tapHint.hidden = true; }
         if (mode === 'loading' && s === 'playing') { mode = 'watch'; session.log(clip.at > 1 ? 'clip_resume' : 'clip_start', { t: clip.at }); }
         // คลิปเริ่มเล่นเองระหว่างถาม (เช่น YouTube ตอบช้า) ให้หยุดไว้
         if (mode === 'ask' && s === 'playing') player.pause();

@@ -114,3 +114,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 :where(button,a,[role=button],summary,label,select):active{filter:brightness(.85)}
 /* ไม่ให้จอยืดเด้งเวลาปัดเกินขอบ (Android) และไม่ดึงลงเพื่อรีเฟรช */
 html,body{overscroll-behavior:none}
+/* ปุ่ม "แตะเพื่อเริ่มคลิป" (Safari) ไม่รับการแตะ ให้นิ้วแตะทะลุถึงตัวคลิป */
+.tap-start{position:absolute;inset:0;z-index:3;display:grid;align-content:center;justify-items:center;gap:12px;pointer-events:none;background:rgba(9,11,8,.45);color:#fff;font-weight:700;font-size:17px}
+.tap-start[hidden]{display:none}
+.tap-start span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#b6ff00;color:#0c0e0b;padding-left:4px;box-shadow:0 0 24px #b6ff0080;animation:tap-pulse 1.6s ease-in-out infinite}
+@keyframes tap-pulse{50%{transform:scale(1.08);box-shadow:0 0 34px #b6ff00b0}}
+@media (prefers-reduced-motion:reduce){.tap-start span{animation:none}}
+

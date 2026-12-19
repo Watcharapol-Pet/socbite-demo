@@ -147,7 +147,7 @@ dialog[open]::backdrop{animation:dim .24s both}
 /* Premiere 2.1 */
 header{gap:7px;left:5.5%;right:5.5%}
 header>button,header>#lang{margin:0;padding:0;width:42px;height:42px;flex:none;border-radius:50%;border:1px solid #ffffff26;background:#ffffff09;color:#eef4eb}
-header>#lang{font:700 14px DM;letter-spacing:0;color:var(--lime)}header>#sound{margin-left:auto}html,body{overscroll-behavior:none}
+header>#lang{font:700 14px DM;letter-spacing:0;color:var(--lime)}header>#sound{margin-left:auto}html:lang(en) header>#lang{border-color:#ffffff26;box-shadow:none;color:#8e978a}html,body{overscroll-behavior:none}
 header>button:hover,header>#lang:hover{background:#ffffff17}
 #hint{font-size:3.21cqw}
 main section{top:52%;bottom:calc(15% + 54px + 2.8cqh)}
@@ -211,7 +211,7 @@ document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preven
 
 document.addEventListener('socbite:login',e=>{
  e.preventDefault();
- for(const b of ['localStorage','sessionStorage'])try{const s=window[b];Object.keys(s).filter(k=>k.startsWith('socdemo.')&&k!=='socdemo.lang').forEach(k=>s.removeItem(k))}catch{}
+ for(const b of ['localStorage','sessionStorage'])try{const s=window[b];Object.keys(s).filter(k=>k.startsWith('socdemo.')&&k!=='socdemo.lang'&&k!=='socdemo.sound').forEach(k=>s.removeItem(k))}catch{}
  location.assign(e.detail.role==='teacher'?'./?teacher':'./');
 });
 const cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),main=document.querySelector('main'),dlg=document.querySelector('dialog');

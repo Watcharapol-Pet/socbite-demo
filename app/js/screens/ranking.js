@@ -53,7 +53,7 @@ export async function rankingScreen({clips}){
   const podium=!classes&&rows.length>=3;
   const out=[h('p',{class:'mut'},i===0?roomName:i===1?L('ทั้งระดับชั้น','Grade')+' · '+rows.length+L(' คน',' students'):L('XP เฉลี่ยต่อคน','Average XP per student'))];
   if(podium)out.push(h('div',{class:'podium'},[1,0,2].map(n=>{
-   const r=rows[n];return h('div',{class:'place p'+(r.rank-1)},h('span',{class:'place-medal',style:'--src:url('+'assets/medals/place'+r.rank+'.svg'+')'},h('img',{src:'assets/medals/place'+r.rank+'.svg',alt:'#'+r.rank})),badge(r),h('b',{},title(r)),nick(r),i===1&&h('small',{},L(r.room,r.room.replace('ม.','M.'))),h('small',{},xp(r)),h('strong',{},'#'+r.rank))
+   const r=rows[n];return h('div',{class:'place p'+(r.rank-1)},h('span',{class:'place-medal',style:'--src:url('+new URL('assets/medals/place'+r.rank+'.svg',location.href).href+')'},h('img',{src:'assets/medals/place'+r.rank+'.svg',alt:'#'+r.rank})),badge(r),h('b',{},title(r)),nick(r),i===1&&h('small',{},L(r.room,r.room.replace('ม.','M.'))),h('small',{},xp(r)),h('strong',{},'#'+r.rank))
   })));
   out.push(h('ol',{class:'rank-table'},rows.slice(podium?3:0).filter(r=>i||r.rank<=10||r.self).map((r,index)=>h('li',{class:r.self?'own':''},
     h('b',{},'#'+r.rank),!classes&&badge(r),h('div',{},h('strong',{},title(r)),nick(r),i===1&&h('small',{},L(r.room,r.room.replace('ม.','M.'))),classes?h('div',{class:'meter'},h('i',{style:'--room-hue:'+['#b6ed51','#75d8b3','#84cddd','#c6bc85','#9bb6e1','#b3cf89'][index%6]+';width:'+100*r.xp/Math.max(1,rows[0].xp)+'%'})):h('small',{},L('เรียนจบ '+r.done+' คลิป',r.done+' completed'))),

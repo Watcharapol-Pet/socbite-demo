@@ -186,8 +186,12 @@ async function openLesson() {
   } catch (err) { failed(err); }
 }
 
+// กลับมาหน้านี้ด้วยปุ่มย้อนกลับ (หน้าเดิมที่เบราว์เซอร์จำไว้) ให้กลับไปบนสุดเสมอ
+addEventListener('pageshow', (e) => { if (e.persisted && document.body.dataset.step === 'login') scrollTo(0, 0); });
+
 function openLogin(notice) {
   document.body.dataset.step = 'login';
+  scrollTo(0, 0);
   document.documentElement.lang=L('th','en'); document.title=L('เข้าสู่ระบบ','Sign in')+' · SocBite';
   view.replaceChildren(loginScreen({
     teacher: params.get('login')==='teacher',
