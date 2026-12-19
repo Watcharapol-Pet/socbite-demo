@@ -250,6 +250,7 @@ body[data-step=hub] .top #sound{width:40px;height:40px;min-width:40px;border-rad
 /* ปุ่มบนหัวจอ: เสียงเปิด = แสงเขียว ปิด = ไม่มีแสง · ภาษาเขียวเสมอ · แจ้งเตือนมีเรื่องใหม่ = แสงเขียว */
 :is(#sound,.sound-btn).on,.top .language,.top #bell.has{color:#b6ff00!important;border:1px solid #b6ff0070!important;box-shadow:0 0 12px #b6ff0040,inset 0 0 8px #b6ff0018}
 :is(#sound,.sound-btn):not(.on){color:var(--mut)!important;box-shadow:none}
+:is(#sound,.sound-btn) svg{color:inherit!important;filter:none}
 .language{color:#b6ff00;border-color:#b6ff0070;box-shadow:0 0 12px #b6ff0040,inset 0 0 8px #b6ff0018}
 /* ริบบิ้นโปรย และเหรียญบนโพเดียม: เด้งเข้าทีละเหรียญ (3 → 2 → 1) แล้วแกว่งเบา ๆ */
 .confetti{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:60}
