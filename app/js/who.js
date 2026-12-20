@@ -20,7 +20,8 @@ export function whoBar(left, hello = false) {
   const { profile } = account();
   const state = h('span', { class: 'save', role: 'status' });
   const warn = h('p', { class: 'mut', role: 'status' });
-  const off = onStatus((s) => { state.textContent = STATUS[s]; state.dataset.s = s; });
+  // ปกติไม่ต้องเห็น (ครูสั่ง 20 ธ.ค.): บันทึกแล้ว/กำลังบันทึก ซ่อน · ขึ้นเฉพาะเรื่องที่นักเรียนต้องรู้ (รอเน็ต ครูปิดรับ เข้าสู่ระบบใหม่)
+  const off = onStatus((s) => { state.textContent = STATUS[s]; state.dataset.s = s; state.hidden = s === 'saved' || s === 'sending'; });
   const leave = () => { forget(); left(); };
   const out = h('button', { type: 'button', class: hello ? 'btn2' : 'plain', onclick: async () => {
     if (out.dataset.sure) return leave();
