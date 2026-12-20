@@ -1611,7 +1611,7 @@ i.mc-dep, rect.mc-dep { fill: #5AB4FF; background: #5AB4FF; }
 
 /* (ครูสั่ง 20 ธ.ค. 2569) ความคมของคลิป: YouTube เลือกความละเอียดตามขนาดกรอบ กรอบขนาดมือถือได้แค่ 240–480p
    จึงให้กรอบใหญ่ 2 เท่า แล้วย่อลงครึ่งหนึ่ง ภาพบนจอขนาดเท่าเดิม แต่ YouTube ส่งภาพละเอียดขึ้น */
-.holder iframe { width: 200%; height: 200%; transform: scale(.5); transform-origin: 0 0; }
+.holder iframe { width: 300%; height: 300%; transform: scale(.333334); transform-origin: 0 0; }   /* 1080 (ครูสั่ง 20 ธ.ค.) เน็ตช้า YouTube ลดเป็น 720 เอง */
 
 /* (ครูสั่ง 20 ธ.ค. 2569) หน้าการ์ดสรุป ควิซ และสรุปท้ายบท: เอาปุ่มกลมด้านบนออก เหลือปุ่มกลับและแถบขั้น */
 body:is([data-step="goal"],[data-step="card"],[data-step="quiz"],[data-step="finish"],[data-step="exam"]) .top :is(#sound,.language,#bell,.mini-profile,#fire,#xp,.brand){display:none !important}
