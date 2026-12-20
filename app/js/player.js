@@ -68,6 +68,9 @@ function youtube(holder, id, startAt, on) {
       if (raw !== last) { last = raw; stamp = now; }
       return playing ? last + Math.min((now - stamp) / 1000, 0.4) : last;
     },
+    // อุ่นคลิป (ครูสั่ง 20 ธ.ค. 2569): ความชัดตอนนี้ + ปิด/เปิดเสียง
+    quality: () => yt?.getPlaybackQuality?.() ?? '',
+    mute: (on) => { if (!yt) return; if (on) yt.mute(); else yt.unMute(); },
     destroy() { dead = true; yt?.destroy(); holder.replaceChildren(); },
   };
 }

@@ -59,7 +59,9 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
 
   /* ---------- ตัวเล่น ---------- */
   let player = null;
+  let warming = false;
   function start() {
+    warming = false;
     state="paused";
     mode = 'loading';
     opening.hidden = false;
@@ -68,8 +70,25 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
     root.classList.remove('asking');
     stage.inert=false;
     player = playerFactory(holder, lesson.source, clip.at, {
-      ready() { opening.hidden = true; player.play(); clearTimeout(hintTimer); hintTimer = setTimeout(() => { if (mode === 'loading' && state !== 'playing') tapHint.hidden = false; }, 1200); },
+      ready() {
+        const go = () => { opening.hidden = true; player.play(); clearTimeout(hintTimer); hintTimer = setTimeout(() => { if (mode === 'loading' && state !== 'playing') tapHint.hidden = false; }, 1200); };
+        if (!player.quality) return go();
+        // อุ่นคลิป: เล่นเงียบหลังหน้ารอ จนความชัดขึ้นถึงที่เลือก (ไม่เกิน 6 วินาที) แล้วย้อนไปจุดเริ่ม เปิดเสียง เล่นจริง
+        const want = document.body.classList.contains('q720') ? ['hd720', 'hd1080', 'highres'] : ['hd1080', 'highres'];
+        const say = opening.querySelector('p'); if (say) say.textContent = 'กำลังเตรียมคลิปความชัดสูง…';
+        warming = true; player.mute(true); player.play();
+        const began = performance.now();
+        const check = setInterval(() => {
+          if (!warming) return clearInterval(check);
+          // ต้องเล่นเงียบจริงอย่างน้อย 2.5 วินาที และความชัดถึงที่เลือก หรือรอครบ 6 วินาที (เน็ตช้า)
+          const warmed = player.time() - clip.at >= 2.5 && want.includes(player.quality());
+          if (!warmed && performance.now() - began < 6000) return;
+          clearInterval(check); player.pause(); player.seek(clip.at); player.mute(false);
+          setTimeout(() => { warming = false; if (say) say.textContent = 'กำลังเปิดคลิป…'; go(); }, 250);
+        }, 250);
+      },
       state(s) {
+        if (warming) return;   // ระหว่างอุ่นคลิป ไม่นับเป็นการเล่นจริง
         state = s;
         if (s === 'playing') { clearTimeout(hintTimer); tapHint.hidden = true; }
         if (mode === 'loading' && s === 'playing') { mode = 'watch'; session.log(clip.at > 1 ? 'clip_resume' : 'clip_start', { t: clip.at }); }
