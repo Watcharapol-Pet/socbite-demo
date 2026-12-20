@@ -42,13 +42,7 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
   const homeBtn = h('button',{type:'button',class:'icon-btn','aria-label':'กลับหน้าเป้าหมาย',onclick:()=>demo?location.assign('./preview.html'):go('goal')},icon('next',21));
   const titleBar=h('div',{class:'film-title'},homeBtn,h('div',{},h('small',{},'EP.'+lesson.ep),h('strong',{},lesson.title)));
   const sim=h('span',{class:'sim-label',hidden:!demo},'โหมดทดลอง • ภาพปกแทนคลิป');
-  // ปุ่มความชัด (ครูสั่ง 20 ธ.ค. 2569): YouTube ไม่ให้สั่งความชัดตรง ๆ จึงปรับขนาดกรอบ แล้ว YouTube เลือกตามขนาด · 1080 = กรอบ 3 เท่า · 720 = กรอบ 2 เท่า · จำค่าไว้ในเครื่อง
-  const QKEY = 'socdemo.quality';
-  const qBtn = h('button', { type: 'button', class: 'q-btn' });
-  const paintQ = () => { const low = localStorage.getItem(QKEY) === '720'; document.body.classList.toggle('q720', low); qBtn.textContent = low ? '720' : 'HD'; qBtn.setAttribute('aria-label', low ? 'ความชัด 720 ประหยัดเน็ต แตะเพื่อเปลี่ยนเป็น 1080' : 'ความชัด 1080 แตะเพื่อเปลี่ยนเป็น 720 ประหยัดเน็ต'); qBtn.classList.toggle('on', !low); };
-  qBtn.onclick = () => { localStorage.setItem(QKEY, localStorage.getItem(QKEY) === '720' ? '1080' : '720'); paintQ(); };
-  paintQ();
-  const controls = h('div', { class: 'controls' }, playBtn, backBtn, qBtn, h('div', { class: 'track', 'aria-hidden': 'true' }, fill, marks), time);
+  const controls = h('div', { class: 'controls' }, playBtn, backBtn, h('div', { class: 'track', 'aria-hidden': 'true' }, fill, marks), time);
 
   const idle = h('div', { class: 'card idle' },
     h('h1', {}, lesson.title),
@@ -59,10 +53,7 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
 
   /* ---------- ตัวเล่น ---------- */
   let player = null;
-  let warming = false;
-  const WARM = false;
   function start() {
-    warming = false;
     state="paused";
     mode = 'loading';
     opening.hidden = false;
@@ -71,25 +62,8 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
     root.classList.remove('asking');
     stage.inert=false;
     player = playerFactory(holder, lesson.source, clip.at, {
-      ready() {
-        const go = () => { opening.hidden = true; player.play(); clearTimeout(hintTimer); hintTimer = setTimeout(() => { if (mode === 'loading' && state !== 'playing') tapHint.hidden = false; }, 1200); };
-        if (!WARM || !player.quality) return go();   // ปิดการอุ่นคลิป (ครูแจ้งว่ามีปัญหา 20 ธ.ค. 2569)
-        // อุ่นคลิป: เล่นเงียบหลังหน้ารอ จนความชัดขึ้นถึงที่เลือก (ไม่เกิน 6 วินาที) แล้วย้อนไปจุดเริ่ม เปิดเสียง เล่นจริง
-        const want = document.body.classList.contains('q720') ? ['hd720', 'hd1080', 'highres'] : ['hd1080', 'highres'];
-        const say = opening.querySelector('p'); if (say) say.textContent = 'กำลังเตรียมคลิปความชัดสูง…';
-        warming = true; player.mute(true); player.play();
-        const began = performance.now();
-        const check = setInterval(() => {
-          if (!warming) return clearInterval(check);
-          // ต้องเล่นเงียบจริงอย่างน้อย 2.5 วินาที และความชัดถึงที่เลือก หรือรอครบ 6 วินาที (เน็ตช้า)
-          const warmed = player.time() - clip.at >= 2.5 && want.includes(player.quality());
-          if (!warmed && performance.now() - began < 6000) return;
-          clearInterval(check); player.pause(); player.seek(clip.at); player.mute(false);
-          setTimeout(() => { warming = false; if (say) say.textContent = 'กำลังเปิดคลิป…'; go(); }, 250);
-        }, 250);
-      },
+      ready() { opening.hidden = true; player.play(); clearTimeout(hintTimer); hintTimer = setTimeout(() => { if (mode === 'loading' && state !== 'playing') tapHint.hidden = false; }, 1200); },
       state(s) {
-        if (warming) return;   // ระหว่างอุ่นคลิป ไม่นับเป็นการเล่นจริง
         state = s;
         if (s === 'playing') { clearTimeout(hintTimer); tapHint.hidden = true; }
         if (mode === 'loading' && s === 'playing') { mode = 'watch'; session.log(clip.at > 1 ? 'clip_resume' : 'clip_start', { t: clip.at }); }
