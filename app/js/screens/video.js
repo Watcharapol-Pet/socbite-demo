@@ -60,6 +60,7 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
   /* ---------- ตัวเล่น ---------- */
   let player = null;
   let warming = false;
+  const WARM = false;
   function start() {
     warming = false;
     state="paused";
@@ -72,7 +73,7 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
     player = playerFactory(holder, lesson.source, clip.at, {
       ready() {
         const go = () => { opening.hidden = true; player.play(); clearTimeout(hintTimer); hintTimer = setTimeout(() => { if (mode === 'loading' && state !== 'playing') tapHint.hidden = false; }, 1200); };
-        if (!player.quality) return go();
+        if (!WARM || !player.quality) return go();   // ปิดการอุ่นคลิป (ครูแจ้งว่ามีปัญหา 20 ธ.ค. 2569)
         // อุ่นคลิป: เล่นเงียบหลังหน้ารอ จนความชัดขึ้นถึงที่เลือก (ไม่เกิน 6 วินาที) แล้วย้อนไปจุดเริ่ม เปิดเสียง เล่นจริง
         const want = document.body.classList.contains('q720') ? ['hd720', 'hd1080', 'highres'] : ['hd1080', 'highres'];
         const say = opening.querySelector('p'); if (say) say.textContent = 'กำลังเตรียมคลิปความชัดสูง…';
