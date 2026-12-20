@@ -42,7 +42,13 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
   const homeBtn = h('button',{type:'button',class:'icon-btn','aria-label':'กลับหน้าเป้าหมาย',onclick:()=>demo?location.assign('./preview.html'):go('goal')},icon('next',21));
   const titleBar=h('div',{class:'film-title'},homeBtn,h('div',{},h('small',{},'EP.'+lesson.ep),h('strong',{},lesson.title)));
   const sim=h('span',{class:'sim-label',hidden:!demo},'โหมดทดลอง • ภาพปกแทนคลิป');
-  const controls = h('div', { class: 'controls' }, playBtn, backBtn, h('div', { class: 'track', 'aria-hidden': 'true' }, fill, marks), time);
+  // ปุ่มความชัด (ครูสั่ง 20 ธ.ค. 2569): YouTube ไม่ให้สั่งความชัดตรง ๆ จึงปรับขนาดกรอบ แล้ว YouTube เลือกตามขนาด · 1080 = กรอบ 3 เท่า · 720 = กรอบ 2 เท่า · จำค่าไว้ในเครื่อง
+  const QKEY = 'socdemo.quality';
+  const qBtn = h('button', { type: 'button', class: 'q-btn' });
+  const paintQ = () => { const low = localStorage.getItem(QKEY) === '720'; document.body.classList.toggle('q720', low); qBtn.textContent = low ? '720' : 'HD 1080'; qBtn.setAttribute('aria-label', low ? 'ความชัด 720 ประหยัดเน็ต แตะเพื่อเปลี่ยนเป็น 1080' : 'ความชัด 1080 แตะเพื่อเปลี่ยนเป็น 720 ประหยัดเน็ต'); qBtn.classList.toggle('on', !low); };
+  qBtn.onclick = () => { localStorage.setItem(QKEY, localStorage.getItem(QKEY) === '720' ? '1080' : '720'); paintQ(); };
+  paintQ();
+  const controls = h('div', { class: 'controls' }, playBtn, backBtn, qBtn, h('div', { class: 'track', 'aria-hidden': 'true' }, fill, marks), time);
 
   const idle = h('div', { class: 'card idle' },
     h('h1', {}, lesson.title),
