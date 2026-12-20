@@ -8,7 +8,7 @@ import { onSoundChange, soundOn, toggleSound } from '../sound.js';
 import { flush } from '../sync.js';
 import { frequency, summary } from './board.js';
 import {metrics} from './metrics.js';
-import {L} from '../lang.js';
+import {L, english} from '../lang.js';
 import { profile } from './profile.js';
 
 export function meScreen({ units, me, who, toLogin, clips, repaint }) {
@@ -20,7 +20,7 @@ export function meScreen({ units, me, who, toLogin, clips, repaint }) {
   flush();
 
   return h('div', { class: 'hub me-page' },
-    h('header', { class: 'title' }, h('h1', {}, L('ฉัน','Me'))),
+    h('header', { class: 'title' }, h('h1', {}, L('ฉัน','Me')), h('p', {}, L(`เลเวล ${lv.now} · ไฟต่อเนื่อง ${fire.now} วัน`, `Level ${lv.now} · ${fire.now}-day streak`))),
     profile(),
     h('section', { class: 'nums', 'aria-label': L('สถิติของฉัน','My stats') },
       stat(me.xp.toLocaleString('en-US'), 'XP'), stat(`Lv.${lv.now}`, L(`อีก ${lv.left} XP ขึ้นเลเวล`,lv.left+' XP to next level')), stat(L(fire.now+' วัน',fire.now+(fire.now===1?' day':' days')), L('ไฟต่อเนื่อง','Streak'), 'streak-value')),
@@ -31,6 +31,7 @@ export function meScreen({ units, me, who, toLogin, clips, repaint }) {
       h('header', {}, h('h2', {}, L('ชั้นเหรียญ','Medals')), h('span', { class: 'num' }, `${medals.filter((m) => m.got).length}/${medals.length}`)),
       h('ul', { class: 'card' }, medals.map(medal))),
     sounds(),
+    languages(),
     h('button', { type: 'button', class: 'btn2', onclick: () => { location.hash = '#home'; setTimeout(() => welcome(true), 500); } }, L('ดูวิธีใช้แอปอีกครั้ง', 'Show the app tour')),
     who?.exit ?? h('button', { type: 'button', class: 'btn2', onclick: toLogin }, DEMO ? L('ออกจากรุ่นทดลอง','Leave the demo') : L('เข้าสู่ระบบ','Sign in')),
     h('p', { class: 'app-ver' }, stamp(L(false, true))[0], h('span', { class: 'v' }, stamp(L(false, true))[1])));
@@ -42,7 +43,15 @@ function sounds() {
   const paint = () => { btn.setAttribute('aria-checked', soundOn()); name.textContent = soundOn() ? L('เปิดอยู่','On') : L('ปิดอยู่','Off'); };
   const off = onSoundChange(() => (btn.isConnected ? paint() : off()));
   paint();
-  return h('section', { class: 'card setting only-narrow' }, h('div', {}, h('h2', {}, L('เสียงและเพลง','Sound and music')), name), btn);
+  return h('section', { class: 'card setting' }, h('div', {}, h('h2', {}, L('เสียงและเพลง','Sound and music')), name), btn);
+}
+
+// เลือกภาษา (ย้ายมาจากแถวบน) · เปลี่ยนแล้วโหลดหน้าใหม่ให้ทุกข้อความเปลี่ยนตาม
+function languages() {
+  const pick = (en) => { if (en === english) return; try { localStorage.setItem('socdemo.lang', en ? 'en' : 'th'); } catch { /* ใช้ภาษาเดิม */ } location.reload(); };
+  const opt = (en, text) => h('button', { type: 'button', 'aria-pressed': String(en === english), onclick: () => pick(en) }, text);
+  return h('section', { class: 'card setting' }, h('div', {}, h('h2', {}, L('ภาษา','Language')), h('p', { class: 'mut' }, L('ไทย','English'))),
+    h('div', { class: 'lang-pick', role: 'group', 'aria-label': L('ภาษา','Language') }, opt(false, 'ไทย'), opt(true, 'EN')));
 }
 
 export const medal = (m) => h('li', { class: m.got ? 'got' : null }, h('button', { type: 'button', onclick: () => closeUp(m) },

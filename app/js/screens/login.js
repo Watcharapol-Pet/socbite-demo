@@ -4,6 +4,7 @@ import { L } from '../lang.js';
 import { API } from '../config.js';
 import { call, savedLogin, keepLogin } from '../account.js';
 import { play } from '../sound.js';
+import { forgetUser } from '../store.js';
 
 const SAY = {
   six:L('กรอกตัวเลขให้ครบช่องละ 6 หลัก','Enter six digits in both fields'),
@@ -199,7 +200,11 @@ export function loginScreen({ done, teach, notice, leave, teacher=false, swap })
         if (pin !== b.input.value) { b.input.value = ''; return fail('mismatch', b); }
         if(trial){a.input.value=b.input.value='';leave();return;}
         const r = await ask({ action: 'setpin', id: profile.id, pin });
-        if (r.ok) return enterAs(r, profile.id, pin);
+        if (r.ok) {
+          // บัญชีใหม่ (หรือครูล้างแล้ว) ที่หลังบ้านไม่มีความคืบหน้า: ล้างข้อมูลเก่าของเลขนี้ในเครื่อง ไม่ให้บทเรียนเปิดค้างจากคนก่อน
+          if (!Object.keys(r.progress ?? {}).length) forgetUser(profile.id);
+          return enterAs(r, profile.id, pin);
+        }
         if (r.error === 'offline') {   // อาจบันทึกไปแล้วแต่คำตอบมาไม่ถึง ลองเข้าด้วยรหัสนี้ตอนกดซ้ำ
           fail('offline');
           return null;

@@ -16,7 +16,7 @@ import { unitScreen } from './screens/unit.js';
 import { cardsScreen, reviewScreen } from './screens/cards.js';
 import { meScreen } from './screens/me.js';
 
-import {L,language} from './lang.js';
+import {L} from './lang.js';
 import {face} from './who.js';
 import {rankingScreen} from './screens/ranking.js';
 const TABS=[
@@ -34,9 +34,10 @@ export async function openHub({ view, toLogin, failed }) {
   const links = TABS.map((t) => h('a', { 'aria-label': t.name, title:t.name, href: t.id === 'home' ? './#home' : `./#${t.id}` }, icon(t.icon, 26), h('span', {}, t.name)));
   const top=document.querySelector('.top');
   const profileLink=h('a',{class:'mini-profile',href:'./#me','aria-label':L('ฉัน','My profile')});
-  const languageControl=language();
-  const logo=h('div',{class:'home-logo'},h('img',{src:'assets/lime.svg',alt:'',width:33,height:33}),'Soc',h('span',{},'Bite'));
-  top.prepend(logo);top.append(languageControl,document.getElementById('bell'),profileLink);
+  const logo=h('a',{class:'home-logo',href:'./#home','aria-label':L('SocBite กลับหน้าหลัก','SocBite • Home'),onclick:e=>{if(document.body.dataset.hub==='home'){e.preventDefault();scrollTo({top:0,behavior:'smooth'});}}},   // อยู่หน้าหลักแล้ว = เลื่อนขึ้นบนสุด
+  h('img',{src:'assets/lime.svg',alt:'',width:33,height:33}),'Soc',h('span',{},'Bite'));
+  const topTitle=h('div',{class:'top-title'});   // ชื่อเมนู + บรรทัดที่สอง (ทุกเมนูยกเว้นหน้าหลัก)
+  top.prepend(logo);top.append(topTitle);top.append(document.getElementById('bell'),profileLink);   // เสียงกับภาษาอยู่ในหน้าฉัน (ครูสั่ง 20 ธ.ค.)
   const fire = document.getElementById('fire');
   let who = null;
   let visit = 0;
@@ -55,7 +56,7 @@ export async function openHub({ view, toLogin, failed }) {
     nav.replaceChildren(...links);
     document.body.dataset.hub=tab.id||'detail';
     const home=tab.id==='home';
-    logo.hidden=!home;
+    logo.hidden=false;
     profileLink.replaceChildren(face(mine().edit,account()?.profile.name||guestName()));
     nav.hidden = false;
     who?.off();
@@ -64,6 +65,9 @@ export async function openHub({ view, toLogin, failed }) {
     if (turn !== visit) return;   // กดไปหน้าอื่นก่อนการ์ดเปิดเสร็จ
     paintFire();
     ring();
+    // หัวข้อของเมนูย้ายขึ้นไปขวาบน (หน้าหลักใช้ปุ่มไฟ แจ้งเตือน โปรไฟล์แทน · หน้ารายละเอียดหน่วย/การ์ดคงหัวข้อเดิม)
+    const head=!home&&tab.id&&el.querySelector(':scope > header.title');
+    topTitle.replaceChildren(...(head?[head]:[]));
     view.replaceChildren(el);
     scrollTo(0, 0);
     if (moved) view.focus({ preventScroll: true });
@@ -79,7 +83,7 @@ export async function openHub({ view, toLogin, failed }) {
     const { now, today } = streaks(mine().days);
     fire.hidden = !now;
     fire.classList.toggle('out', !today);
-    fire.replaceChildren(icon('fire', 23), L(now+' วัน',now+(now===1?' day':' days')));
+    fire.replaceChildren(icon('fire', 22), h('b', { 'aria-hidden': 'true' }, now));   // ปุ่มกลม: ไฟ + เลขวันมุมล่างขวา (ชื่อเต็มอยู่ใน aria-label)
     fire.title=L('เรียนต่อเนื่อง '+now+' วัน','Study streak • '+now+' days');
     fire.setAttribute('aria-label', L(`เรียนต่อเนื่อง ${now} วัน${today ? '' : ' วันนี้ยังไม่ได้เรียน'}`,fire.title));
   }

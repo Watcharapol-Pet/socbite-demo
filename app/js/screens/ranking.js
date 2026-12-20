@@ -29,9 +29,12 @@ export async function rankingScreen({clips}){
  let room=test?sampleRoom:old?.leaderboard||old&&!old.rank?old:await askRoom(clips.length),tab=0;
  let data=test?sample():room?.leaderboard;
  const bar=h('div',{class:'rank-toggle'}),body=h('div',{class:'rank-list'});
- const root=h('div',{class:'hub ranks'},h('header',{class:'title'},h('h1',{},L('อันดับ','Rankings'))),
+ const sub=h('p');
+ const root=h('div',{class:'hub ranks'},h('header',{class:'title'},h('h1',{},L('อันดับ','Rankings')),sub),
  test&&h('p',{class:'demo-label'},L('ข้อมูลตัวอย่างจากต้นแบบ • ไม่ใช่ผลการเรียนจริง','Sample data from the prototype')),bar,body);
  const roomName=test?L('ม.5/2','M.5/2'):L(account()?.profile.room||'',(account()?.profile.room||'').replace('ม.','M.'));
+ // บรรทัดที่สองของหัวหน้าจอ: ห้อง · อันดับของเรา (ครูปิดอันดับรายคน = ดูอันดับห้อง)
+ sub.textContent=room?.rank?.now?(roomName?roomName+' · ':'')+L('ฉันอยู่อันดับที่ ','My rank #')+room.rank.now:room?(roomName?roomName+' · ':'')+L('ดูอันดับห้อง','Class rankings'):L('อันดับห้องเรียน','Class rankings');
  const labels=[L('ในห้อง','My class'),L('ทั้งระดับชั้น','My grade'),L('ระหว่างห้อง','Classes')];
  function select(i){
   tab=i;

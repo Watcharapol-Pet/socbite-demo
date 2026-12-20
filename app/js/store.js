@@ -30,6 +30,13 @@ export function drop(name, mine) {
   try { localStorage.removeItem(key); } catch { /* ไม่มีอะไรให้ลบ */ }
 }
 
+// ลบข้อมูลในเครื่องของคนหนึ่งทั้งหมด (ใช้ตอนบัญชีเพิ่งตั้งรหัสครั้งแรกและหลังบ้านยังไม่มีความคืบหน้า = ข้อมูลในเครื่องเป็นของคนเก่าที่เคยใช้เลขนี้)
+export function forgetUser(id) {
+  const head = `socdemo.v1.${id}.`;
+  for (const k of [...memory.keys()]) if (k.startsWith(head)) memory.delete(k);
+  try { Object.keys(localStorage).filter((k) => k.startsWith(head)).forEach((k) => localStorage.removeItem(k)); } catch { /* ไม่มีอะไรให้ลบ */ }
+}
+
 export const setOwner = (name) => { owner = name ? `${name}.` : ''; };
 const prefix = () => `socdemo.v1.${owner}ep`;
 

@@ -13,7 +13,7 @@ export function cover(ep, kind, small = true) {
 
 export function lessonsScreen({ course, units, clips, me }) {
   return h('div', { class: 'hub lessons' },
-    h('header', { class: 'title' }, h('h1', {}, L('บทเรียน','Lessons')), h('p', {}, `${course.subject} · ${course.title}`)),
+    h('header', { class: 'title' }, h('h1', {}, L('บทเรียน','Lessons')), h('p', {}, L(`เรียนจบ ${me.done.length} จาก ${me.all.length} คลิป`, `${me.done.length} of ${me.all.length} clips completed`))),
     units.map((u) => {
       const list = me.all.filter((c) => c.unit === u.id);
       const done = list.filter((c) => c.state === 'done').length;
