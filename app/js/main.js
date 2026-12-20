@@ -20,13 +20,14 @@ import { loginScreen } from './screens/login.js';
 import { keepTeacher, openTeach, token as teacherToken } from './screens/teach.js';
 import { account, call, forget, restore, signIn } from './account.js';
 import { flush, holdFor, receive, start } from './sync.js';
-import { whoBar } from './who.js';
 import { openHub } from './hub.js';
 import { onTrial, prepare } from './exam.js';
 import { examScreen } from './screens/exam.js';
 import { DEMO } from './config.js';
 import { keyScreen } from './screens/key.js';
 import { coachOf } from './coach.js';
+import { recapFor } from './recap.js';
+import { recapScreen } from './screens/recap.js';
 
 const STEPS = [
   { id: 'goal', name: 'เป้าหมาย', screen: goalScreen },
@@ -42,7 +43,6 @@ const steps = document.getElementById('steps');
 const xpChip = document.getElementById('xp');
 let session = null;
 let current = null;
-let who = null;
 
 // หน้าจอคืนค่าเป็นกล่องเดียว หรือ { el, mounted, destroy, skip: [ข้อความ, ฟังก์ชัน] } ถ้ามีงานต้องเริ่มและเลิก
 function show(lesson, i) {
@@ -66,9 +66,8 @@ function show(lesson, i) {
     restart: () => { session.restart(); show(lesson, 1); },
   });
   current = made instanceof Element ? { el: made } : made;
-  who?.off();
-  who = account() && id === 'finish' ? whoBar(toLogin) : null;
-  view.replaceChildren(...[who?.el, current.el].filter(Boolean));
+  // แถบชื่อ/สถานะบันทึกไม่ขึ้นในหน้าบทเรียน (ครูสั่ง 2569-12-19) สถานะดูได้ที่หน้าแรก
+  view.replaceChildren(current.el);
   trialBar([
     ['เมนูทดลอง',()=>location.href='./preview.html'],
     current.skip,
@@ -182,8 +181,22 @@ async function openLesson() {
     if (session.xp) showXp(session.xp);
     // ครูตรวจงานในเครื่อง: ข้ามไปขั้นที่ต้องการได้ เช่น ?step=quiz (ใช้ไม่ได้บนเว็บจริง)
     const jump = isTrial ? STEPS.findIndex((s) => s.id === params.get('step')) : -1;
+    // ทบทวนก่อนเรียน: ขึ้นครั้งเดียวก่อนเริ่มบทรอบแรก ไม่มีข้อที่เข้าเงื่อนไขก็เริ่มเรียนทันที (ครูทดลองใช้ ?recap บังคับให้ขึ้น)
+    const fresh = session.state.round === 1 && session.state.step === 0 && !session.state.recapSeen;
+    if (!lesson.previewClock && jump < 0 && (fresh || isTrial && params.has('recap'))) {
+      const items = await recapFor(lesson).catch(() => []);
+      if (items.length) return openRecap(lesson, items);
+    }
     show(lesson, Math.max(0, jump));
   } catch (err) { failed(err); }
+}
+
+function openRecap(lesson, items) {
+  document.body.dataset.step = 'recap';
+  current?.destroy?.();
+  current = recapScreen(items, { session, done: () => show(lesson, 0) });
+  view.replaceChildren(current.el);
+  trialBar([['เมนูทดลอง', () => location.href = './preview.html'], ['ข้ามไปบทเรียน', () => show(lesson, 0)]]);
 }
 
 // กลับมาหน้านี้ด้วยปุ่มย้อนกลับ (หน้าเดิมที่เบราว์เซอร์จำไว้) ให้กลับไปบนสุดเสมอ

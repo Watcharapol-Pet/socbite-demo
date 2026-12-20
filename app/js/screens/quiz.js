@@ -1,9 +1,10 @@
 import { feedback } from './feedback.js';
 import { h, icon, art, scene } from '../ui.js';
-import { mark, shake, shuffle } from './quiz-kit.js';
+import { mark, shake, shuffle, writeThen } from './quiz-kit.js';
 import { number, order, pick, role, spot } from './quiz-more.js';
 import { rapid, recall } from './quiz-recall.js';
 import { flow } from './quiz-flow.js';
+import { moneyChart, showThen } from './quiz-chart.js';
 import { timer } from '../timing.js';
 import { coachOf } from '../coach.js';
 import { music, musicOn, onSoundChange, play, toggleMusic } from '../sound.js';
@@ -125,6 +126,16 @@ function sort(q, api) {
     left.textContent = `ภาพที่ ${at + 1} จาก ${items.length}`;
     slot.replaceChildren(h('figure', { class: 'card deal' },
       h('img', { src: scene(it.image), alt: '', width: 720, height: 480 }), h('figcaption', {}, it.text)));
+    if (at > 0) requestAnimationFrame(keepBoxesInView);
+  }
+
+  // จอเตี้ยมาก (เช่น 320×568) ภาพเต็มใบทำให้กล่องหลุดจอ: เลื่อนให้เห็นทั้งภาพและกล่อง ไม่ต้องเลื่อนเองทุกภาพ
+  function keepBoxesInView() {
+    const row = slot.parentElement?.querySelector('.boxes');
+    if (!row) return;
+    const over = row.getBoundingClientRect().bottom + 8 - innerHeight;
+    const room = slot.getBoundingClientRect().top - 8;
+    if (over > 0 && room > 0) scrollBy({ top: Math.min(over, room), behavior: 'smooth' });
   }
 
   function drop(id) {
@@ -191,7 +202,7 @@ function fill(q, api) {
 // ตอบสองชั้น: อ่านข่าว ตอบข้อสรุปก่อน แล้วเลือกเหตุผล ข้อที่ตอบถูกแล้วย่อไว้ให้เห็น
 function tiers(q, api) {
   let wrongs = 0;
-  const box = h('div', { class: 'tiers' }, h('blockquote', { class: 'card news' }, h('b', {}, q.tag ?? 'ข่าวสมมติ'), q.news));
+  const box = h('div', { class: 'tiers' }, h('blockquote', { class: 'card news' }, h('b', {}, q.tag ?? 'ข่าวสมมติ'), q.news), moneyChart(q.data) ?? '');
 
   function step(n) {
     const s = q.steps[n];
@@ -204,13 +215,17 @@ function tiers(q, api) {
         btn.disabled = true;
         return api.hint(o.feedback);
       }
-      part.replaceChildren(h('p', { class: 'solved' }, icon('check', 22), h('span', {}, s.prompt, ' ', h('b', {}, o.text))));
-      if (n + 1 === q.steps.length) return api.done({ correct: true, clean: wrongs === 0 });
+      const solved = h('p', { class: 'solved' }, icon('check', 22), h('span', {}, s.prompt, ' ', h('b', {}, o.text)));
+      if (n + 1 === q.steps.length) {
+        part.replaceChildren(solved);
+        return writeThen(part, q.write, api, () => showThen(part, s.reveal, () => api.done({ correct: true, clean: wrongs === 0 })));
+      }
+      part.replaceChildren(solved, moneyChart(s.reveal) ?? '');
       api.hint('');
       step(n + 1);
     };
     const part = h('div', { class: 'tier' },
-      h('h2', {}, h('span', { class: 'num' }, n + 1), s.prompt),
+      h('h2', {}, h('span', { class: 'num' }, n + (q.numFrom ?? 1)), s.prompt),
       h('div', { class: 'opts' }, shuffle(s.options).map((o) => {
         const b = h('button', { type: 'button', class: 'opt', onclick: () => pick(o, b) }, o.text);
         return b;
@@ -222,6 +237,10 @@ function tiers(q, api) {
   step(0);
   return box;
 }
+
+// ใช้ร่วมกับหน้าทบทวนก่อนเรียน (screens/recap.js)
+export const answerBox = (q, api) => TYPES[q.type](q, api);
+export const howTo = (q) => q.how ?? HOW[q.type];
 
 const HOW = { fill: 'แตะคำที่ใช่ เพื่อเติมช่องที่ขึ้นกรอบเขียว', sort: 'ดูภาพ แล้วแตะกล่องที่ตรงกัน', match: 'แตะภาพ แล้วแตะคำที่ตรงกัน', order: 'แตะทีละข้อ จากสิ่งที่เกิดก่อนไปหลัง', pick: 'แตะภาพที่ตรงกับคำถาม', recall: 'เปิดทีละสองใบ หาชื่อกับความหมายที่เป็นคู่กัน', rapid: 'อ่านให้จบ แล้วแตะคำตอบ ใบที่ผิดจะวนกลับมาถามใหม่', flow: 'เลือกเครื่องมือ แล้วดูเงินวิ่ง พาเข็มไปที่ "พอดี"' };
 
@@ -240,6 +259,7 @@ export function quizScreen(lesson, { next, session }) {
 
   function skip() {
     session.state.quizAt = at + 1;
+    session.state.quizNext = quiz[at + 1]?.id ?? null;
     session.keep();
     if (at + 1 < quiz.length) showQuestion(at + 1); else next();
   }
@@ -248,6 +268,9 @@ export function quizScreen(lesson, { next, session }) {
     at = i;
     const q = quiz[i];
     const shownAt = performance.now();
+    const nx = quiz[i + 1];   // โหลดภาพข้อถัดไปไว้ก่อน ข้อถัดไปขึ้นทันที ไม่กระโดด
+    [nx?.image, ...(nx?.steps ?? []).map((t) => t.image), ...(nx?.items ?? []).map((t) => t.image), ...(nx?.pairs ?? []).map((t) => t.image)]
+      .filter((x) => typeof x === 'string').forEach((x) => { new Image().src = scene(x); });
     const clock = timer();
     let wrongs = 0;
     let tries = session.attempts(q.id);
@@ -263,6 +286,10 @@ export function quizScreen(lesson, { next, session }) {
         see({ q: q.id, form: q.type, correct, fast: took.fast, wrongs }, root, true);
       },
       ready: (text) => clock.ready(text),
+      write(text) {   // เขียนเหตุผลในควิซ ไม่มีถูกผิด
+        session.log('write', { q: q.id, text, ms: Math.round(performance.now() - shownAt) });
+        session.log('answer', { q: q.id, kind: 'write', choice: text, correct: null, attempt: tries + 1 });   // แบบเดียวกับเขียนตอบในคลิป
+      },
       sound: (good) => play(good ? 'note' : 'bad'),
       hint(text) {
         play(text ? 'bad' : 'note');
@@ -273,6 +300,7 @@ export function quizScreen(lesson, { next, session }) {
         clean = clean && !missed;
         const gain = correct ? session.award(q.id, clean ? xp.firstTry : xp.retry) : 0;
         session.state.quizAt = i + 1;
+        session.state.quizNext = quiz[i + 1]?.id ?? null;
         session.log('quiz_done', { q: q.id, form: q.type, correct, clean, tries, wrongs, ms: Math.round(performance.now() - shownAt) });
         const last = i === quiz.length - 1;
         const advance = () => {
@@ -301,7 +329,9 @@ export function quizScreen(lesson, { next, session }) {
     if (i > 0) title.focus({ preventScroll: true });
   }
 
-  showQuestion(session.state.quizAt < quiz.length ? session.state.quizAt : 0);
+  // กลับมาทำต่อ: ใช้รหัสข้อถัดไปก่อน (ลำดับข้อในบทอาจเปลี่ยนเมื่อปรับเนื้อหา) ไม่มีจึงใช้เลขลำดับเดิม
+  const byId = quiz.findIndex((q) => q.id === session.state.quizNext);
+  showQuestion(byId >= 0 ? byId : session.state.quizAt < quiz.length ? session.state.quizAt : 0);
   return {
     el: root,
     skip: ['ข้ามข้อนี้', skip],

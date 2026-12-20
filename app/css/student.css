@@ -175,7 +175,8 @@ h1:focus { outline: none; }
 .opt.ok { border-color: var(--good); background: var(--good-bg); color: var(--good); }
 .opt.no { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
 .opts.big .opt { min-height: 72px; font-size: 20px; font-weight: 700; justify-content: center; }
-.scene { display: block; width: 100%; height: auto; border-radius: 20px; animation: rise .3s ease-out; }
+.scene { display: block; width: 100%; height: auto; border-radius: 20px; animation: fade-in .3s ease-out; }   /* จางเข้าอย่างเดียว ไม่เลื่อน ไม่ให้ภาพทับโจทย์ระหว่างเคลื่อน */
+@keyframes fade-in { from { opacity: 0; } }
 .match { display: grid; gap: 10px; }
 .match > p { font-size: 15px; font-weight: 600; }
 .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -211,7 +212,7 @@ h1:focus { outline: none; }
   .match { gap: 7px; }
   .match .grid4 { gap: 8px; }
   .match .pic { padding-bottom: 5px; }
-  .match .pic > img:first-of-type { aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 4px; }
+  .match .pic > img:first-of-type { margin-bottom: 4px; }
   .match .opt { min-height: 50px; line-height: 1.35; }
   .match .opt:not(.pic) { padding-block: 4px; }
 }
@@ -249,7 +250,7 @@ h1:focus { outline: none; }
 /* ===== ควิซแยกลงกล่อง ===== */
 .sort { display: grid; gap: 12px; }
 .slot { overflow: hidden; margin: -6px; padding: 6px; }
-.deal { margin: 0 auto; max-width: 420px; overflow: hidden; animation: deal .3s ease-out; }
+.deal { margin: 0; width: 100%; overflow: hidden; animation: deal .3s ease-out; }
 .deal img { width: 100%; height: auto; }
 .deal figcaption { padding: 10px 14px; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.45; min-height: 70px; display: grid; place-items: center; text-wrap: balance; }
 @keyframes deal { from { transform: translateX(60px) rotate(3deg); opacity: 0; } }
@@ -263,8 +264,8 @@ h1:focus { outline: none; }
 @media (max-height: 740px) {
   .quiz.is-sort { gap: 10px; padding-top: 0; }
   .is-sort .ask, .is-sort .sort { gap: 6px; }
-  .is-sort .deal { max-width: 230px; }
-  .is-sort .deal figcaption { min-height: 54px; padding: 5px 8px; font-size: 15px; }
+  /* บัตรกว้างเต็มแถวปุ่มเสมอ จอเตี้ยตัดภาพบน-ล่างเล็กน้อยแทนการย่อบัตร (ครูสั่ง 2569-12-19) */
+  .is-sort .deal figcaption { min-height: 48px; padding: 6px 10px; font-size: 15px; }
 }
 .next span { text-align: left; line-height: 1.35; }
 .acts .btn.next { font-size: 17px; }
@@ -274,7 +275,7 @@ h1:focus { outline: none; }
 .gaps { padding: 14px 16px; font-size: 18px; line-height: 2.1; }
 .blank { display: inline-block; min-width: 92px; padding: 0 10px; border: 2px dashed var(--line2); border-radius: 10px; text-align: center; font-weight: 700; line-height: 1.65; white-space: nowrap; }
 .blank:not(.full)::after { content: '\00a0'; }
-.is-fill .scene { aspect-ratio: 5 / 2; object-fit: cover; object-position: 50% 80%; }
+/* ภาพในควิซแสดงเต็มภาพเสมอ ไม่ตัดขอบ (ครูสั่ง 2569-12-19: ภาพกว้างแล้วส่วนบน-ล่างหาย) */
 .blank.now { border-color: var(--orange); background: var(--soft); animation: now 1.4s ease-in-out infinite; }
 .blank.full { border: 2px solid var(--good); background: var(--good-bg); color: var(--good); animation: stamp .3s ease-out; }
 @keyframes now { 50% { box-shadow: 0 0 0 4px var(--soft); } }
@@ -285,18 +286,17 @@ h1:focus { outline: none; }
 
 /* ===== ควิซตอบสองชั้น ===== */
 .tiers, .tier { display: grid; gap: 10px; }
-.news { margin: 0; padding: 12px 16px; border-left: 6px solid var(--orange); font-size: 17px; line-height: 1.6; }
+.news { margin: 0; padding: 12px 16px; border-left: 6px solid var(--orange); font-size: 17px; line-height: 1.6; white-space: pre-line; }   /* ขึ้นบรรทัดใหม่ตาม \n ในเนื้อหา */
 .news b { display: block; font-size: 14px; color: var(--accent); }
 .tier h2 { font-size: 18px; line-height: 1.4; display: flex; align-items: center; gap: 8px; }
 .tier h2 .num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 16px; }
 :root[data-theme="dark"] .tier h2 .num { background: var(--pop); color: var(--base); }
 .solved { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--good-bg); color: var(--good); font-size: 16px; line-height: 1.45; animation: rise .3s ease-out; }
 .solved svg { flex: none; }
-.is-tiers .scene { aspect-ratio: 2 / 1; object-fit: cover; border-radius: 16px; }
+
 @media (max-height: 740px) {
   .quiz.is-tiers { gap: 8px; padding-top: 0; }
   .is-tiers .ask { gap: 6px; }
-  .is-tiers .scene { max-height: 150px; object-position: center 85%; }
   .news { padding: 8px 12px; font-size: 15px; line-height: 1.5; }
   .tiers, .tier { gap: 7px; }
   .is-tiers .opt { min-height: 44px; padding: 5px 12px; }
@@ -351,16 +351,13 @@ h1:focus { outline: none; }
 .gauge .bar { position: relative; height: 16px; border-radius: 99px; background: linear-gradient(90deg, #3D7BE0, #7FC4F0 30%, #2FBF71 44% 56%, #FFB547 70%, #E5484D); }
 .gauge .pin { position: absolute; top: 50%; left: var(--at); width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; border: 6px solid #0c0e0b; box-shadow: 0 3px 8px rgba(0,0,0,.35); transition: left .7s cubic-bezier(.3,1.4,.5,1); }
 .gauge p { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--mut); }
-.role .scene { border-radius: 18px; }
 .role h2 { font-size: 18px; line-height: 1.5; }
 .role .verdict { align-items: flex-start; }
 
 @media (max-height: 740px) {
-  .chain li { min-height: 42px; padding: 5px 12px; font-size: 15px; }
-  .is-order .scene { width: auto; max-width: 100%; height: 124px; justify-self: center; }
-  .steps-left .opt { min-height: 44px; padding-block: 5px; font-size: 16px; }
+  .chain li { min-height: 40px; padding: 4px 12px; font-size: 15px; }
+  .steps-left .opt { min-height: 40px; padding-block: 4px; font-size: 15px; }
   .order, .steps-left { gap: 6px; }
-  .role .scene { max-height: 130px; object-fit: cover; }
 }
 
 /* ===== การ์ดเทียบยอด ===== */
@@ -374,13 +371,13 @@ h1:focus { outline: none; }
 .bar .green { background: #177A46; }
 .compare .note { text-align: center; font-weight: 700; color: var(--good); background: var(--good-bg); border-radius: 12px; padding: 8px 10px; }
 @media (max-height: 740px) {
-  .is-fill .scene { max-height: 130px; object-fit: cover; }
   .quiz.is-fill { gap: 10px; padding-top: 0; }
   .is-fill .ask { gap: 6px; }
   .fill { gap: 10px; }
-  .gaps { padding: 8px 12px; font-size: 16px; line-height: 1.95; }
+  .gaps { padding: 8px 12px; font-size: 16px; line-height: 1.85; }
   .blank { min-width: 76px; padding: 0 6px; line-height: 1.55; }
-  .quiz .bank .opt { min-height: 44px; padding: 4px 6px; font-size: 15px; }
+  .quiz .bank .opt { min-height: 40px; padding: 4px 6px; font-size: 15px; }
+  .bank { gap: 7px; }
   .bar { height: calc(150px * var(--h)); }
 }
 
@@ -453,24 +450,6 @@ body[data-step="video"] .trial ~ .top { top: 40px; }
 .goal .cta .btn { border-radius: 13px; min-height: 48px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-
-/* ===== การ์ดสรุปความรู้: นิยามหลัก → รายการ "คือ ..." → หลักการพิจารณา ===== */
-.know { display: grid; gap: 1px; border-radius: 21px; overflow: hidden; background: var(--line2); }
-.know > * { background: var(--card); }
-.lead b, .lead strong, .defs b { font-weight: 700; color: var(--accent); }
-.lead { padding: 14px 16px; font-size: 18px; line-height: 1.6; }
-.defs { display: grid; gap: 1px; list-style: none; margin: 0; padding: 0; background: var(--line2) !important; }
-.defs li { display: grid; grid-template-columns: 68px 1fr; gap: 14px; align-items: center; padding: 13px 14px; background: var(--card); }
-.defs img { width: 68px; height: 68px; }
-.defs h2 { font-size: 19px; font-weight: 700; line-height: 1.4; }
-.defs p { font-size: 16px; line-height: 1.55; }
-.defs .more { margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--mut); }
-.defs.big h2 { font-size: 24px; }
-.defs.big p { font-size: 20px; }
-.tips { padding: 12px 16px 14px; background: var(--soft); }
-.tips h2 { font-size: 16px; font-weight: 700; color: var(--accent); }
-.tips ul { margin: 4px 0 0; padding-left: 20px; list-style: disc; font-size: 15px; font-weight: 500; line-height: 1.6; }
-.compare { border-radius: 0; }
 
 /* ===== ควิซช่วยจำ: เปิดคู่ความจำ และตอบไว ===== */
 .recall { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
@@ -551,6 +530,19 @@ body[data-step="video"] .trial ~ .top { top: 40px; }
 .tool h2 { font-size: 18px; line-height: 1.5; }
 .tool .tag { font-size: 14px; color: var(--accent); }
 .flow .verdict { align-items: flex-start; }
+.flow .verdict p + p { margin-top: 6px; }
+.gauge .model { font-size: 12px; color: var(--mut); text-align: center; }
+.lanes.blind .shop { visibility: hidden; }
+.lanes.blind ~ .gauge .pin { visibility: hidden; }
+.flow .news-facts { margin: 6px 0 0; padding-left: 20px; display: grid; list-style: disc; gap: 2px; font-size: 15px; line-height: 1.5; }
+.flow .side { display: grid; gap: 6px; }
+.flow .side .opt[aria-pressed="true"] { border-color: var(--orange); background: var(--soft); box-shadow: 0 0 0 3px var(--orange); }
+.flow .extra { font-size: 15px; line-height: 1.5; }
+.quiz .write { display: grid; gap: 8px; padding: 12px 14px; }
+.quiz .write h2 { font-size: 17px; line-height: 1.5; }
+.quiz .write textarea { width: 100%; padding: 12px 14px; border: 2px solid var(--line2); border-radius: 16px; background: var(--bg); color: var(--fg); font: 500 17px/1.6 var(--soc-font); resize: none; }
+.quiz .write textarea:focus { border-color: var(--orange); outline: none; }
+.quiz .write .mine { color: var(--accent); font-weight: 600; }
 @media (max-height: 740px) {
   .lane { padding-bottom: 14px; gap: 3px; }
   .lane > img:not(.shop) { width: 40px; height: 40px; }
@@ -603,10 +595,13 @@ body[data-step="video"] .trial ~ .top { top: 40px; }
 body[data-step="login"] .steps { visibility: hidden; }
 /* แถบชื่อนักเรียน */
 .who > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
-.who { display: flex; align-items: center; gap: 6px; width: 100%; max-width: 560px; margin: 0 auto 8px; padding: 4px 4px 4px 14px; line-height: 1.5; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 14px; color: var(--mut); }
+.who { display: flex; align-items: center; gap: 6px; width: 100%; max-width: 560px; margin: 0 auto 8px; padding: 10px 4px 10px 14px; line-height: 1.5; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 14px; color: var(--mut); }
 .who b { color: var(--fg); font-weight: 600; font-size: 15px; }
 .who .save { color: var(--good); font-weight: 600; }
 .who .save:not([data-s="saved"], [data-s="sending"]) { color: var(--accent); }
+.who > .save { flex: none; padding: 0 10px; white-space: nowrap; }
+/* ปุ่มการ์ดเมื่อควรทวน: อยู่ที่เดิม แต่เน้นขอบและตัวอักษรสีหลัก */
+.acts .btn2.hint { border-color: var(--fresh, #b6ff00); color: var(--fresh, #b6ff00); }
 .who .plain { flex: none; min-height: 44px; padding: 0 10px; font-size: 14px; }
 
 @media (prefers-reduced-motion: reduce) { .login .busy::after { animation-duration: 3s; } }
@@ -1551,3 +1546,62 @@ html body[data-step=hub]{--nav:calc(70px + env(safe-area-inset-bottom))}
 .collectible-fit .memo * { min-width:0; max-width:100% }
 .collectible-reader-actions .turns { display:flex; flex-wrap:wrap; gap:4px }
 .collectible-reader-actions .turns button { flex:1 1 auto; white-space:normal; padding-inline:6px }
+
+/* ปุ่มคลิปต่อไป: บรรทัดเล็ก "คลิปต่อไป · EP" + ชื่อคลิปตรงกลาง ยาวก็ขึ้นบรรทัดใหม่แบบสมดุล */
+.finish-primary .btn.next { flex-direction: column; gap: 2px; padding: 9px 18px; }
+.finish-primary .next .k { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; opacity: .72; }
+.finish-primary .next .t { font-size: 17px; line-height: 1.3; text-align: center; text-wrap: balance; }
+/* แยกลงกล่อง: กล่องกระชับ ภาพที่แยกถูกแล้วซ้อนเป็นกองเล็กที่มุมบนขวา ไม่จองที่ใต้ชื่อ (ครูสั่ง 2569-12-19)
+   ชื่อกล่องตัดบรรทัดตามที่เขียนในไฟล์เนื้อหา (\n) เช่น "ยังระบุ / ไม่ได้" */
+.quiz .box { position: relative; justify-content: center; gap: 3px; padding: 8px 4px; min-height: 0; white-space: pre-line; }
+.quiz .box > img { width: 44px; height: 44px; }
+.quiz .box .pile { position: absolute; top: 4px; right: 4px; min-height: 0; gap: 0; }
+.quiz .box .pile img { width: 22px; height: 15px; border-radius: 3px; margin-left: -10px; box-shadow: 0 0 0 1.5px var(--card); }
+.quiz .box .pile img:first-child { margin-left: 0; }
+.boxes:has(> :nth-child(4)) .box { font-size: 14px; padding-inline: 2px; }
+/* ===== กราฟปริมาณเงิน EP.03 (quiz-chart.js) ===== */
+.money-chart { margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); animation: rise .3s ease-out; }
+.mc-title { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--mut); }
+.mc-nums dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.mc-num { display: grid; align-content: space-between; padding: 8px 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.mc-num dt { font-size: 14px; color: var(--mut); }
+.mc-num dd { margin: 0; font-size: 22px; font-weight: 700; color: var(--fg); }
+.mc-num dd small { font-size: 13px; font-weight: 500; color: var(--mut); }
+.mc-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--mut); }
+.mc-key span { display: inline-flex; align-items: center; gap: 5px; }
+.mc-key i { width: 12px; height: 12px; border-radius: 3px; }
+.mc-key .mc-unit { margin-left: auto; }
+.mc-svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 2px auto 0; overflow: visible; }
+.mc-axis { stroke: var(--line2); stroke-width: 1.5; }
+.mc-grid { stroke: var(--line); stroke-dasharray: 3 4; }
+.mc-tick { fill: var(--mut); font-size: 11px; }
+i.mc-cash, rect.mc-cash { fill: #B6FF00; background: #B6FF00; }
+i.mc-dep, rect.mc-dep { fill: #5AB4FF; background: #5AB4FF; }
+.mc-in { fill: #0C0E0B; font-size: 13px; font-weight: 700; }
+.mc-total { fill: var(--fg); font-size: 13px; font-weight: 700; }
+.mc-stage { fill: var(--mut); font-size: 12px; }
+.mc-read { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; color: var(--mut); }
+.num-help { margin-top: 8px; }
+.num-help-say { margin: 8px 0 0; font-size: 14px; }
+.mc-go { width: 100%; margin-top: 4px; }
+/* หัวควิซบนจอแคบ: ชื่อแบบควิซบรรทัดบน "ข้อ x/y" บรรทัดล่าง ปุ่มเพลงอยู่ขวา ไม่ตัดคำกลางวลี (ครูสั่ง 2569-12-19) */
+@media (max-width: 420px) {
+  .quiz-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-items: center; }
+  .quiz-head .lbl { grid-column: 1; grid-row: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .quiz-head .mut { grid-column: 1; grid-row: 2; margin-left: 0; white-space: nowrap; font-size: 13px; }
+  .quiz-head .music { grid-column: 2; grid-row: 1 / 3; }
+}
+
+/* จอเตี้ย: ระยะห่างของควิซทุกแบบเท่ากัน (ครูสั่ง 2569-12-19 เน้นระยะจัดวางสม่ำเสมอ) */
+@media (max-height: 740px) {
+  .quiz { gap: 10px; padding-top: 0; }
+  .quiz .ask { gap: 6px; }
+}
+/* ควิซฝึก: หัวข้อ โจทย์ ภาพ ปุ่ม ชิดขอบแนวเดียวกันทุกแบบ (.ask มีระยะ 18px ติดมาจากหน้าแบบทดสอบ ทำให้ภาพแคบกว่าปุ่ม) */
+.quiz .ask { padding: 10px 0 0; }
+@media (max-height: 740px) { .quiz .ask { padding-top: 6px; } }
+
+/* ทบทวนก่อนเรียน (V2.2) */
+.recap .quiz-head{flex-wrap:wrap}
+.recap-skip{margin-left:auto;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line2);background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.recap-skip:active{transform:scale(.96)}

@@ -48,7 +48,7 @@ const ART = [
   () => [h('i', { class: 'glow' }), h('div', { class: 'phone' }, h('b', {}, L('เงินกำลังทำหน้าที่ใด?', 'What is money doing here?')),
     h('div', { class: 'qa' }, L('ออมเงินวันละ 10 บาท\nไว้ใช้ตอนปิดเทอม', 'Saving 10 baht a day for the holidays')),
     h('span', { class: 'no' }, h('img', { src: 'assets/icons/scan-pay.svg', alt: '' }), L('แลกเปลี่ยน', 'Exchange'), icon('cross', 20)),
-    h('span', { class: 'yes' }, h('img', { src: 'assets/icons/piggy.svg', alt: '' }), L('รักษามูลค่า', 'Store of value'), icon('tick', 20)),
+    h('span', { class: 'yes' }, h('img', { src: 'assets/icons/piggy.svg', alt: '' }), L('เก็บรักษามูลค่า', 'Store of value'), icon('tick', 20)),
     h('span', {}, h('img', { src: 'assets/icons/price-tag.svg', alt: '' }), L('วัดมูลค่า', 'Measure of value'))),
     pic('feedback/1.webp', 'prop', 'right:6%;bottom:6%;width:30%;border:4px solid #0c0e0b;overflow:hidden;background:#242b20')],
   () => [h('i', { class: 'glow' }),

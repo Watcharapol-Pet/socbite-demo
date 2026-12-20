@@ -11,7 +11,9 @@ const blank = () => ({ round: 1, step: 0, finished: false, clip: { passed: [], a
 export function createSession(lesson, onXp) {
   const s = { ...blank(), ...(lesson.previewClock?{}:load(lesson.ep)) };
   const keep = () => !lesson.previewClock && save(lesson.ep, s);
-  const total = () => Object.values(s.xp).reduce((a, b) => a + b, 0);
+  // XP ของบทนี้นับเฉพาะข้อที่ยังอยู่ในบทเรียน (ข้อที่ย้ายไปทบทวนยังเก็บใน s.xp ไม่หาย แต่ไม่เกินคะแนนเต็มของบท)
+  const ids = new Set([...lesson.stops.flatMap((st) => st.questions.map((q) => q.id)), ...lesson.quiz.map((q) => q.id)]);
+  const total = () => Object.entries(s.xp).reduce((a, [id, n]) => a + (ids.has(id) ? n : 0), 0);
   const answers = (q) => s.events.filter((e) => e.type === 'answer' && e.q === q);
   const thisRound = (q) => answers(q).filter((e) => e.round === s.round);
 
@@ -21,7 +23,7 @@ export function createSession(lesson, onXp) {
     get xp() { return total(); },
     get started() { return s.step > 0; },
     log(type, detail = {}) {
-      s.events.push({ at: new Date().toISOString(), ep: lesson.ep, round: s.round, v: DATA_VERSION, ...(isTrial && { trial: true }), type, ...detail });
+      s.events.push({ ...detail, at: new Date().toISOString(), ep: lesson.ep, round: s.round, v: DATA_VERSION, ...(isTrial && { trial: true }), type });   // ช่องหลักวางทีหลัง รายละเอียดทับไม่ได้
       keep();
     },
     // เปิดแอปใหม่กลางข้อแล้วยังนับครั้งต่อจากเดิม และไม่ได้ XP เต็มถ้าเคยตอบผิด
@@ -31,7 +33,7 @@ export function createSession(lesson, onXp) {
     reach(step) { s.step = Math.max(s.step, step); keep(); },
     // เริ่มรอบใหม่: XP การ์ด เหรียญ และคำตอบเดิมยังอยู่
     restart() {
-      Object.assign(s, { round: s.round + 1, step: 0, finished: false, clip: blank().clip, quizAt: 0, confidence: null });
+      Object.assign(s, { round: s.round + 1, step: 0, finished: false, clip: blank().clip, quizAt: 0, quizNext: null, confidence: null });
       keep();
     },
     finish(level) {

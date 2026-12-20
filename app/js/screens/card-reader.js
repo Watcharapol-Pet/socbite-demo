@@ -56,7 +56,7 @@ export function cardReader(lesson, memo, actions, onRead, opened = false) {
   cover.classList.toggle('sb-shine',state==='front');
   area.hidden=hidden;
   hint.textContent=hidden?'':reverse?L('แตะเพื่อกลับหน้าปก','Tap to see the front'):L('แตะเพื่อพลิกอ่านสรุป','Tap to read the summary');
-  button.setAttribute('aria-label',hidden?L('เปิดการ์ด EP.','Reveal EP.')+ep:(reverse?memo.textContent:card.title)+' '+hint.textContent);
+  button.setAttribute('aria-label',hidden?L('เปิดการ์ด EP.','Reveal EP.')+ep:(reverse?L('ด้านหลังการ์ด ','Card back: '):'')+card.title+' '+hint.textContent);
  }
  button.addEventListener('click',()=>{
   if(performance.now()<until)return;
@@ -66,7 +66,16 @@ export function cardReader(lesson, memo, actions, onRead, opened = false) {
   paint();
   if(state==='back'&&!read){read=true;onRead()}
  });
- back.addEventListener('error',()=>{button.replaceWith(memo);area.hidden=false;hint.hidden=true;if(!read){read=true;onRead()}},{once:true});
+ // ภาพการ์ดโหลดไม่ขึ้น (เน็ตหลุด/ไฟล์หาย): บอกนักเรียน ให้ลองใหม่ได้ และไม่ติดอยู่หน้านี้ (ปุ่มไปต่อยังกดได้)
+ const broken=h('div',{class:'pack-broken',role:'alert',hidden:true},
+  h('p',{},L('โหลดการ์ดไม่สำเร็จ','Card did not load')),
+  h('button',{type:'button',class:'pack-retry',onclick:retry},icon('back',18),L('ลองใหม่','Retry')));
+ function retry(){
+  broken.hidden=true;
+  button.querySelectorAll('img[data-bad]').forEach(i=>{delete i.dataset.bad;i.src=i.src.split('?')[0]+'?r='+Date.now()});
+ }
+ button.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>{i.dataset.bad='1';broken.hidden=false;area.hidden=false}));
+ page.insertBefore(broken,area);
  paint();
  return page;
 }

@@ -96,7 +96,7 @@ export function rapid(q, api) {
     deck.style.setProperty('--left', Math.min(2, queue.length - 1));
     root.querySelectorAll('.why, .btn').forEach((x) => x.remove());
     if (seen.size > 1 || again) api.ready(c.text);
-    buttons.replaceChildren(...q.labels.map((l) => {
+    buttons.replaceChildren(...(c.labels ?? q.labels).map((l) => {   // บัตรบางใบมีปุ่มของตัวเอง
       const b = h('button', { type: 'button', class: 'opt', 'data-id': l.id, onclick: () => tap(c, l, b) },
         l.icon && h('img', { src: art(l.icon), alt: '', width: 52, height: 52 }), h('span', {}, l.text));
       return b;

@@ -76,10 +76,12 @@ export function finishScreen(lesson, { session, go, restart }) {
       s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [`?ep=${nextEp.ep}`], eagerness: 'immediate' }] });
       document.head.append(s);
     }
-    const cardPrimary = unsure || !nextEp;
-    const toNext = nextEp && h('button', { type: 'button', class: cardPrimary ? 'btn2 next' : 'btn next', onclick: () => { location.search = `?ep=${nextEp.ep}`; } },
-      icon('play', 22), h('span', {}, `คลิปต่อไป: ${nextEp.title}`));
-    const toCard = h('button', { type: 'button', class: cardPrimary ? 'btn' : 'btn2', onclick: () => go('card') }, icon('bookmark', 22), 'ดูการ์ดสรุป');
+    // ปุ่มอยู่ที่เดิมทุกคลิป: การ์ด เรียนซ้ำ หน้าแรก แล้วคลิปต่อไปล่างสุด
+    // ถ้าควรทวน ไม่ย้ายปุ่ม แต่เน้นปุ่มการ์ดให้เด่นแทน (คลิปสุดท้ายไม่มีคลิปต่อไป การ์ดลงไปอยู่ล่างสุด)
+    const cardPrimary = !nextEp;
+    const toNext = nextEp && h('button', { type: 'button', class: 'btn next', onclick: () => { location.search = `?ep=${nextEp.ep}`; } },
+      h('span', { class: 'k' }, icon('play', 16), `คลิปต่อไป · EP.${nextEp.ep}`), h('span', { class: 't' }, nextEp.title));
+    const toCard = h('button', { type: 'button', class: cardPrimary ? 'btn' : unsure ? 'btn2 hint' : 'btn2', onclick: () => go('card') }, icon('bookmark', 22), 'ดูการ์ดสรุป');
     swap(
       h('div', { class: fresh ? 'medal fresh' : 'medal' },
         h('img', { src: art('medal'), alt: 'เหรียญ', width: 210, height: 250 }),
@@ -96,7 +98,6 @@ export function finishScreen(lesson, { session, go, restart }) {
       h('div', { class: 'acts' },
         (mirror || unsure) && h('p', { class: mirror ? 'mirror' : 'mut' }, mirror || 'อยากมั่นใจขึ้น ลองอ่านการ์ดสรุปอีกครั้ง'),
         !cardPrimary && toCard,
-        cardPrimary && toNext,
         h('button', { type: 'button', class: 'btn2', onclick: restart }, icon('back', 22), 'เรียนซ้ำอีกรอบ'),
         h('a', { class: 'btn2', href: './' }, icon('home', 22), 'กลับหน้าแรก')),
       h('div', { class: 'finish-primary' }, cardPrimary ? toCard : toNext));

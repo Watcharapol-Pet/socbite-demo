@@ -202,7 +202,7 @@ export function videoScreen(lesson, { next, session, go, demo=false, playerFacto
     }},h('span',{class:'focus-letter','aria-hidden':'true'},'กขคงจฉชซ'[index]),h('span',{},o.text)));
     setPanel(
       h('p', { class: 'lbl' }, predict ? 'ลองทายดูก่อน' : 'เช็กความเข้าใจ', many && h('span', { class: 'count' }, `${i + 1}/${stop.questions.length}`)),
-      i === 0 && stop.intro && h('p', { class: 'mut' }, stop.intro),
+      i === 0 && stop.intro && h('p', { class: 'mut', style: 'white-space: pre-line' }, stop.intro),
       h('h2', { tabindex: '-1', 'data-focus': true }, q.prompt),
       h('div',{class:'opts'},options),submit);
     think.ready(q.prompt + q.options.map((o) => o.text).join(''));

@@ -1,6 +1,6 @@
 // หน้าฉัน: โปรไฟล์ (profile.js) เลเวล ไฟต่อเนื่อง แดชบอร์ด (board.js) ชั้นเหรียญ ธีม และออกจากระบบ
 import { welcome } from '../tour.js';
-import { DEMO } from '../config.js';
+import { DEMO, stamp } from '../config.js';
 import { h } from '../ui.js';
 import { mine, streaks } from '../me.js';
 import { level, shelf } from '../medals.js';
@@ -32,7 +32,8 @@ export function meScreen({ units, me, who, toLogin, clips, repaint }) {
       h('ul', { class: 'card' }, medals.map(medal))),
     sounds(),
     h('button', { type: 'button', class: 'btn2', onclick: () => { location.hash = '#home'; setTimeout(() => welcome(true), 500); } }, L('ดูวิธีใช้แอปอีกครั้ง', 'Show the app tour')),
-    who?.exit ?? h('button', { type: 'button', class: 'btn2', onclick: toLogin }, DEMO ? L('ออกจากรุ่นทดลอง','Leave the demo') : L('เข้าสู่ระบบ','Sign in')));
+    who?.exit ?? h('button', { type: 'button', class: 'btn2', onclick: toLogin }, DEMO ? L('ออกจากรุ่นทดลอง','Leave the demo') : L('เข้าสู่ระบบ','Sign in')),
+    h('p', { class: 'app-ver' }, stamp(L(false, true))[0], h('span', { class: 'v' }, stamp(L(false, true))[1])));
 }
 
 function sounds() {

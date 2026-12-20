@@ -4,7 +4,7 @@ import { mine } from './me.js';
 import { account, forget } from './account.js';
 import { finishUp, onStatus, wipe } from './sync.js';
 
-const STATUS = { saved: 'บันทึกแล้ว', sending: 'กำลังบันทึก…', waiting: 'รอเน็ตเพื่อส่ง', closed: 'ครูปิดรับข้อมูล', login: 'เข้าสู่ระบบใหม่เพื่อบันทึก' };
+const STATUS = { saved: 'บันทึกแล้ว', sending: 'กำลังบันทึก…', waiting: 'รอเน็ตเพื่อส่ง', closed: 'ครูปิดรับข้อมูล', login: 'เข้าสู่ระบบใหม่' };
 
 // รูปโปรไฟล์ ถ้าไม่มีใช้ตัวอักษรแรกของชื่อ (ข้ามสระหน้า)
 export function face({ nick, photo }, name, cls = '') {
@@ -33,7 +33,6 @@ export function whoBar(left, hello = false) {
     (hello ? warn : state).textContent = 'ยังส่งไม่ครบ จะส่งให้เมื่อเธอเข้าใหม่ในเครื่องนี้';
     return null;
   } }, 'ออกจากระบบ');
-  if (!hello) return { el: h('div', { class: 'who' }, h('div', {}, h('b', {}, profile.name), h('span', {}, place(profile)), state), out), off };
   const { edit } = mine();
   return {
     el: h('a', { class: 'hello', href: './#me' },
