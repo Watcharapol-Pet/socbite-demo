@@ -1605,3 +1605,39 @@ i.mc-dep, rect.mc-dep { fill: #5AB4FF; background: #5AB4FF; }
 .recap .quiz-head{flex-wrap:wrap}
 .recap-skip{margin-left:auto;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line2);background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .recap-skip:active{transform:scale(.96)}
+
+/* (ครูสั่ง 20 ธ.ค. 2569) เกมย้ายเงินไม่มีป้ายธนาคารพาณิชย์ ไม่ต้องเว้นที่ใต้กระดาน */
+.lanes.no-gate { padding-bottom: 0; }
+
+/* (ครูสั่ง 20 ธ.ค. 2569) ความคมของคลิป: YouTube เลือกความละเอียดตามขนาดกรอบ กรอบขนาดมือถือได้แค่ 240–480p
+   จึงให้กรอบใหญ่ 2 เท่า แล้วย่อลงครึ่งหนึ่ง ภาพบนจอขนาดเท่าเดิม แต่ YouTube ส่งภาพละเอียดขึ้น */
+.holder iframe { width: 200%; height: 200%; transform: scale(.5); transform-origin: 0 0; }
+
+/* (ครูสั่ง 20 ธ.ค. 2569) หน้าการ์ดสรุป ควิซ และสรุปท้ายบท: เอาปุ่มกลมด้านบนออก เหลือปุ่มกลับและแถบขั้น */
+body:is([data-step="goal"],[data-step="card"],[data-step="quiz"],[data-step="finish"],[data-step="exam"]) .top :is(#sound,.language,#bell,.mini-profile,#fire,#xp,.brand){display:none !important}
+body:is([data-step="goal"],[data-step="card"],[data-step="quiz"],[data-step="finish"]) .top .steps{flex:1}
+
+/* แถบขั้นแบบ ฉ (ครูเลือก 20 ธ.ค. 2569): วงแหวน n/5 + ชื่อขั้น + ขั้นถัดไป */
+body:not([data-step="hub"]) .top .steps{flex:1;max-width:none;margin-left:0;gap:10px;align-items:center;min-width:0}
+.steps li.ring{flex:none;width:42px;height:42px;position:relative;background:none;border-radius:0;overflow:visible}
+.steps li.ring svg{width:42px;height:42px;transform:rotate(-90deg);display:block}
+.steps .ring-bg{fill:none;stroke:#2b3326;stroke-width:5}
+.steps .ring-fg{fill:none;stroke:#B6FF00;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(182,255,0,.55));transition:stroke-dasharray .5s ease}
+.steps li.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:#B6FF00}
+.steps li.step-name{flex:1;min-width:0;height:auto;background:none;border-radius:0;line-height:1.25;overflow:visible}
+.steps li.step-name strong{display:block;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps li.step-name small{display:block;font-size:11.5px;color:var(--mut,#8b9583);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps li.step-name small span{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+.steps li.step-name em{font-style:normal;color:#B6FF00}
+body:is([data-step="goal"],[data-step="card"],[data-step="quiz"],[data-step="finish"]) .top .steps{order:1 !important;flex:1 1 0 !important}
+/* หน้าควิซ: ปุ่มปิดเสียงทั้งหมดอยู่แถวบนขวา (ครูสั่ง 20 ธ.ค. 2569) */
+body[data-step="quiz"] .top #sound{display:inline-grid !important;order:2;margin-left:auto}
+
+/* หลังการ์ดเกมจับคู่ แบบ ก+ง (ครูเลือก 20 ธ.ค. 2569) */
+.recall .flip .recall-cover{background:radial-gradient(circle,rgba(182,255,0,.16) 1.2px,transparent 1.6px) 0 0/12px 12px,#141812;border:1px solid rgba(182,255,0,.28)}
+.recall .flip .recall-cover::after{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(182,255,0,.16);border-radius:11px;pointer-events:none}
+.recall .recall-cover .recall-no{font:700 28px Outfit,Prompt,sans-serif;color:rgba(182,255,0,.88);text-shadow:0 0 12px rgba(182,255,0,.35)}
+.recall .recall-cover img{position:absolute;right:9px;bottom:9px;width:18px;height:18px;opacity:.75}
+
+/* ควิซคิดเลข: วิธีคิดใต้คำตอบที่ถูก (ครูสั่ง 20 ธ.ค. 2569) */
+.solved .num-work{display:block;margin-top:4px;font-size:13.5px;font-weight:500;color:#B6FF00;background:rgba(182,255,0,.08);border:1px dashed rgba(182,255,0,.3);border-radius:10px;padding:4px 9px;width:fit-content;max-width:100%}

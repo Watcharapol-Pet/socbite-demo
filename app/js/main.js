@@ -1,3 +1,4 @@
+import { backToHub } from './nav.js';
 import {watchLabels} from './lesson-labels.js';
 import {language,L} from './lang.js';
 import {mine} from './me.js';
@@ -26,8 +27,6 @@ import { examScreen } from './screens/exam.js';
 import { DEMO } from './config.js';
 import { keyScreen } from './screens/key.js';
 import { coachOf } from './coach.js';
-import { recapFor } from './recap.js';
-import { recapScreen } from './screens/recap.js';
 
 const STEPS = [
   { id: 'goal', name: 'เป้าหมาย', screen: goalScreen },
@@ -47,8 +46,17 @@ let current = null;
 // หน้าจอคืนค่าเป็นกล่องเดียว หรือ { el, mounted, destroy, skip: [ข้อความ, ฟังก์ชัน] } ถ้ามีงานต้องเริ่มและเลิก
 function show(lesson, i) {
   current?.destroy?.();
-  steps.replaceChildren(...STEPS.map((s, n) =>
-    h('li', { class: n < i ? 'done' : n === i ? 'now' : null, 'aria-current': n === i ? 'step' : null }, h('span', {}, s.name))));
+  // แถบขั้นแบบ ฉ (ครูเลือก 20 ธ.ค. 2569): วงแหวนบอกขั้น n/5 + ชื่อขั้น + ขั้นถัดไป
+  const C = 2 * Math.PI * 18, done = (i + 1) / STEPS.length;
+  const NS = 'http://www.w3.org/2000/svg';
+  const ring = document.createElementNS(NS, 'svg');
+  ring.setAttribute('viewBox', '0 0 44 44'); ring.setAttribute('aria-hidden', 'true');
+  ring.innerHTML = `<circle cx="22" cy="22" r="18" class="ring-bg"/><circle cx="22" cy="22" r="18" class="ring-fg" stroke-dasharray="${(C * done).toFixed(1)} ${C.toFixed(1)}"/>`;
+  const next = STEPS[i + 1];
+  steps.replaceChildren(
+    h('li', { class: 'ring' }, ring, h('b', {}, `${i + 1}/${STEPS.length}`)),
+    h('li', { class: 'step-name', 'aria-current': 'step' }, h('strong', {}, STEPS[i].name),
+      h('small', {}, next ? h('span', {}, 'ถัดไป: ') : null, h('em', {}, next ? next.name : 'ขั้นสุดท้าย'))));
   const { screen, id } = STEPS[i];
   document.body.dataset.step = id;
   if (i > 0) {
@@ -105,7 +113,6 @@ function showXp(total) {
 }
 
 initSound();
-document.getElementById('home').append(icon('home', 22));
 const soundBtn = document.getElementById('sound');
 const paintSound = () => {
   soundBtn.replaceChildren(icon(soundOn() ? 'sound' : 'mute', 22));
@@ -118,6 +125,10 @@ paintSound();
 
 const params = new URLSearchParams(location.search);
 const ep = params.get('ep');   // ไม่มี = หน้าแรก
+// (ครูสั่ง 20 ธ.ค. 2569) ในบทเรียนใช้ปุ่ม × "ออกจากบทเรียน" (กลับหน้าที่เข้ามา ความคืบหน้าบันทึกไว้แล้ว) · หน้าอื่นยังเป็นปุ่มบ้าน
+{ const home = document.getElementById('home');
+  if (ep) { home.append(icon('close', 22)); home.setAttribute('aria-label', 'ออกจากบทเรียน'); home.title = 'ออกจากบทเรียน'; home.classList.add('leave'); }
+  else home.append(icon('home', 22)); }
 const test = ep ? null : ['pre', 'post', 'key'].find((k) => k === params.get('exam'));   // แบบทดสอบ และเฉลย
 const here = ep ? `${location.pathname}?ep=${encodeURIComponent(ep)}` : test ? `${location.pathname}?exam=${test}` : location.pathname;
 const cleanUrl = () => history.replaceState(null, '', here + location.hash);
@@ -181,22 +192,9 @@ async function openLesson() {
     if (session.xp) showXp(session.xp);
     // ครูตรวจงานในเครื่อง: ข้ามไปขั้นที่ต้องการได้ เช่น ?step=quiz (ใช้ไม่ได้บนเว็บจริง)
     const jump = isTrial ? STEPS.findIndex((s) => s.id === params.get('step')) : -1;
-    // ทบทวนก่อนเรียน: ขึ้นครั้งเดียวก่อนเริ่มบทรอบแรก ไม่มีข้อที่เข้าเงื่อนไขก็เริ่มเรียนทันที (ครูทดลองใช้ ?recap บังคับให้ขึ้น)
-    const fresh = session.state.round === 1 && session.state.step === 0 && !session.state.recapSeen;
-    if (!lesson.previewClock && jump < 0 && (fresh || isTrial && params.has('recap'))) {
-      const items = await recapFor(lesson).catch(() => []);
-      if (items.length) return openRecap(lesson, items);
-    }
+    // (ครูสั่ง 20 ธ.ค. 2569) ตัดการทบทวนก่อนเรียนออกแล้ว (ลบ recap.js)
     show(lesson, Math.max(0, jump));
   } catch (err) { failed(err); }
-}
-
-function openRecap(lesson, items) {
-  document.body.dataset.step = 'recap';
-  current?.destroy?.();
-  current = recapScreen(items, { session, done: () => show(lesson, 0) });
-  view.replaceChildren(current.el);
-  trialBar([['เมนูทดลอง', () => location.href = './preview.html'], ['ข้ามไปบทเรียน', () => show(lesson, 0)]]);
 }
 
 // กลับมาหน้านี้ด้วยปุ่มย้อนกลับ (หน้าเดิมที่เบราว์เซอร์จำไว้) ให้กลับไปบนสุดเสมอ
@@ -243,6 +241,7 @@ async function teacher(first) {
 
 if (DEMO) params.delete('login');
 restore();
+if (ep || test) backToHub();   // ลิงก์กลับหน้ารวม = ถอยกลับไปหน้าที่มา (nav.js)
 if (params.has('teacher')) teacher();
 else if (params.get('login')==='teacher') { if (teacherToken()) { history.replaceState(null, '', `${location.pathname}?teacher`); teacher(); } else openLogin(); }
 else if (params.has('login') && !account()) openLogin(again());

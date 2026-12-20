@@ -26,7 +26,8 @@ export function flow(q, api) {
     PLACES[id][1] ? h('img', { src: art(PLACES[id][1]), alt: '', width: 52, height: 52 }) : shop, pile(id), id === 'people' && mood);
   const lanes = { gov: lane('gov'), people: lane('people'), cb: lane('cb') };
   const gate = h('span', { class: 'gate' }, h('img', { src: art('bank'), alt: '', width: 34, height: 34 }), 'ธนาคารพาณิชย์');
-  const board = h('div', { class: 'lanes', role: 'img' }, lanes.gov, lanes.people, lanes.cb, gate);
+  // (ครูสั่ง 20 ธ.ค. 2569) ไม่แสดงป้ายธนาคารพาณิชย์บนกระดาน เงินที่เดิมผ่านธนาคารพาณิชย์วิ่งระหว่างช่องธนาคารกลางกับประชาชนตรง ๆ
+  const board = h('div', { class: 'lanes no-gate', role: 'img' }, lanes.gov, lanes.people, lanes.cb);
   const pin = h('i', { class: 'pin' });
   const gauge = h('div', { class: 'gauge' }, h('div', { class: 'bar' }, pin), h('p', {}, h('span', {}, 'เงินน้อยไป'), h('span', {}, 'พอดี'), h('span', {}, 'เงินมากไป')),
     h('small', { class: 'model' }, 'แบบจำลองเพื่อการเรียนรู้ · บอกทิศทาง ไม่ใช่ตัวเลขจริง'));
@@ -36,7 +37,7 @@ export function flow(q, api) {
     if (path?.[0] in stock) stock[path[0]] -= n;
     if (path?.at(-1) in stock) stock[path.at(-1)] += n;
   };
-  const spot = { gov: piles.gov, people: piles.people, cb: piles.cb, bank: gate };
+  const spot = { gov: piles.gov, people: piles.people, cb: piles.cb, bank: piles.cb };
 
   const fillPile = (el, n) => {
     while (el.children.length > n) el.lastChild.remove();
@@ -44,7 +45,7 @@ export function flow(q, api) {
   };
   function paint() {
     if (board.classList.contains('blind')) {   // ยังไม่วินิจฉัย ไม่บอกใบ้จากภาพ
-      lanes.people.style.flexGrow = 1.75;
+      lanes.people.style.flexGrow = 1.6;
       fillPile(piles.people, 10);
       mood.textContent = 'อ่านข้อมูลแล้วบอกภาวะ';
       mood.className = 'mood';
@@ -52,7 +53,8 @@ export function flow(q, api) {
       return;
     }
     const v = Math.max(-5, Math.min(5, level));
-    lanes.people.style.flexGrow = 1.75 + v * 0.2;
+    // (ครูทัก 20 ธ.ค.) ฝืด ช่องกลางต้องแคบชัด เฟ้อ กว้างชัด: −4 ≈ ครึ่งของช่องอื่น · 0 = 1.6 เท่า · +4 ≈ 2.7 เท่า
+    lanes.people.style.flexGrow = Math.max(0.55, 1.6 + v * 0.28);
     fillPile(piles.people, Math.round(10 + v * 2));
     fillPile(piles.gov, stock.gov);
     fillPile(piles.cb, stock.cb);
@@ -67,7 +69,8 @@ export function flow(q, api) {
 
   // ธนบัตรวิ่งผ่านทีละช่องตาม path
   async function run(path) {
-    if (!path || still()) return;
+    path = path?.map((id) => (id === 'bank' ? 'cb' : id)).filter((id, i, a) => id !== a[i - 1]);
+    if (!path || path.length < 2 || still()) return;
     const base = board.getBoundingClientRect();
     const at = path.map((id) => { const r = spot[id].getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top]; });
     const legs = path.length - 1;

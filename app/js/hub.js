@@ -10,6 +10,7 @@ import { collect, openBell, paintBell } from './notices.js';
 import { guestName, isTrial, trialBar } from './teacher.js';
 import { allOpen, setOpen } from './lock.js';
 import { welcome } from './tour.js';
+import { hubHistory } from './nav.js';
 import { homeScreen } from './screens/home.js';
 import { lessonsScreen } from './screens/lessons.js';
 import { unitScreen } from './screens/unit.js';
@@ -88,7 +89,7 @@ export async function openHub({ view, toLogin, failed }) {
     fire.setAttribute('aria-label', L(`เรียนต่อเนื่อง ${now} วัน${today ? '' : ' วันนี้ยังไม่ได้เรียน'}`,fire.title));
   }
 
-  addEventListener('hashchange', () => paint(true).catch(failed));
+  const route = hubHistory((m) => paint(m).catch(failed));   // ปัดย้อนกลับขึ้นทีละชั้น (nav.js)
   // ข้อมูลจากชีตมาถึงหลังเปิดหน้าแล้ว วาดใหม่ที่เดิม ยกเว้นกำลังพิมพ์หรือเปิดหน้าต่างอยู่
   addEventListener('socbite:fresh', () => {
     if (view.querySelector('form:not([hidden])') || document.querySelector('dialog[open]')) return;
@@ -98,6 +99,6 @@ export async function openHub({ view, toLogin, failed }) {
   // กดย้อนกลับมาจากบทเรียน ให้ความคืบหน้าเป็นปัจจุบัน
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   trialBar([[L('เมนูทดลอง','Preview'),()=>location.href='./preview.html'],!account() && [L('เข้าสู่ระบบ','Sign in'), toLogin], [allOpen() ? L('ล็อกตามลำดับ','Lock in order') : L('ปลดล็อกทุกคลิป','Unlock all'), () => { setOpen(!allOpen()); location.reload(); }]].filter(Boolean));
-  await paint();
+  await route.first();
   if (document.body.dataset.hub === 'home' && (!isTrial || account() || new URLSearchParams(location.search).has('tour'))) welcome();
 }

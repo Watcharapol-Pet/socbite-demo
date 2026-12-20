@@ -69,7 +69,8 @@ export function number(q, api) {
         offer();
         return input.select();
       }
-      form.replaceWith(h('p', { class: 'solved' }, icon('check', 22), h('span', {}, f.label, ' ', h('b', {}, `${f.answer.toLocaleString('en-US')} ${f.unit}`))));
+      form.replaceWith(h('p', { class: 'solved' }, icon('check', 22), h('span', {}, f.label, ' ', h('b', {}, `${f.answer.toLocaleString('en-US')} ${f.unit}`),
+        f.work && h('small', { class: 'num-work' }, 'วิธีคิด: ', f.work))));   // (ครูสั่ง 20 ธ.ค. 2569) บอกว่าตัวเลขมาจากไหน
       if (n + 1 === q.fields.length) return showThen(box, f.reveal, () => api.done({ correct: true, clean: wrongs === 0 }));
       if (f.reveal) box.append(moneyChart(f.reveal));
       api.hint('');

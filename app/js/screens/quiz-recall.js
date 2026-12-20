@@ -45,9 +45,10 @@ export function recall(q, api) {
   };
 
   const cards = shuffle(q.pairs.flatMap((p) => [{ id: p.id, text: p.term, term: true }, { id: p.id, text: p.text }]));
-  const board = h('div', { class: 'recall' }, cards.map((c) => {
+  // หลังการ์ดแบบ ก+ง (ครูเลือก 20 ธ.ค. 2569): ลายจุดจาง · เลขตำแหน่งกลางการ์ด ช่วยจำ · โลโก้เล็กมุมล่าง
+  const board = h('div', { class: 'recall' }, cards.map((c, n) => {
     c.el = h('button', { type: 'button', class: 'flip', 'aria-label': 'การ์ดคว่ำ', onclick: () => flip(c) },
-      h('span', { class: 'recall-cover' }, h('img', { src: 'assets/lime.svg', alt: '', width: 60, height: 60 })),
+      h('span', { class: 'recall-cover' }, h('b', { class: 'recall-no' }, n + 1), h('img', { src: 'assets/lime.svg', alt: '', width: 18, height: 18 })),
       h('span', { class: `front${c.term ? ' term' : ''}` }, c.text));
     return c.el;
   }));

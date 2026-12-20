@@ -7,7 +7,7 @@ import { flow } from './quiz-flow.js';
 import { moneyChart, showThen } from './quiz-chart.js';
 import { timer } from '../timing.js';
 import { coachOf } from '../coach.js';
-import { music, musicOn, onSoundChange, play, toggleMusic } from '../sound.js';
+import { music, onSoundChange, play } from '../sound.js';
 
 const MAX_TRIES = 2;   // ข้อเลือกตอบ: ผิดครบเท่านี้แล้วเฉลย
 
@@ -238,7 +238,7 @@ function tiers(q, api) {
   return box;
 }
 
-// ใช้ร่วมกับหน้าทบทวนก่อนเรียน (screens/recap.js)
+// ตัวแสดงข้อควิซ (เดิมใช้ร่วมกับหน้าทบทวน ซึ่งตัดออกแล้ว 20 ธ.ค. 2569)
 export const answerBox = (q, api) => TYPES[q.type](q, api);
 export const howTo = (q) => q.how ?? HOW[q.type];
 
@@ -248,11 +248,8 @@ export function quizScreen(lesson, { next, session }) {
   const { quiz, xp } = lesson;
   const see = coachOf(lesson, session);
   const root = h('section', { class: 'quiz' });
-  const musicBtn = h('button', { type: 'button', class: 'icon-btn music', onclick: toggleMusic }, icon('music', 18));
-  const paintMusic = () => {
-    musicBtn.classList.toggle('off', !musicOn());
-    musicBtn.setAttribute('aria-label', musicOn() ? 'ปิดเพลง' : 'เปิดเพลง');
-  };
+  // (ครูสั่ง 20 ธ.ค. 2569) ปุ่มปิดเสียงทั้งหมดย้ายไปแถวบนขวา (#sound ใน student.css) ไม่มีปุ่มในหัวควิซแล้ว
+  const paintMusic = () => {};
   const unwatch = onSoundChange(paintMusic);
   paintMusic();
   let at = 0;
@@ -319,7 +316,7 @@ export function quizScreen(lesson, { next, session }) {
     root.className = `quiz is-${q.type}`;
     root.replaceChildren(
       h('div', { class: 'ask' },
-        h('div', { class: 'quiz-head' }, h('p', { class: 'lbl' }, `ควิซฝึก · ${q.label ?? LABELS[q.type]}`), h('p', { class: 'mut' }, `ข้อ ${i + 1}/${quiz.length} · ไม่นับคะแนน`), musicBtn),
+        h('div', { class: 'quiz-head' }, h('p', { class: 'lbl' }, `ควิซฝึก · ${q.label ?? LABELS[q.type]}`), h('p', { class: 'mut' }, `ข้อ ${i + 1}/${quiz.length} · ไม่นับคะแนน`)),
         title,
         (q.how ?? HOW[q.type]) && h('p', { class: 'mut' }, q.how ?? HOW[q.type]),
         q.image && h('img', { class: 'scene', src: scene(q.image), alt: q.imageAlt ?? '', width: 1080, height: 540 })),
