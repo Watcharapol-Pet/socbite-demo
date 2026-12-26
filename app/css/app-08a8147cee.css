@@ -2171,6 +2171,44 @@ body[data-step=hub]:not([data-hub=home]) .top :is(#fire,#bell,.mini-profile){dis
 .leave-ask[open]{display:grid;gap:10px}.leave-ask::backdrop{background:rgba(5,6,4,.72)}
 .leave-ask h2{margin:0;font-size:20px;line-height:1.35}.leave-ask p{margin:0 0 6px;font-size:15px;line-height:1.5;color:var(--mut);text-wrap:balance}
 .leave-ask button{width:100%;margin:0}
+/* ปุ่มความชัด (ทุก EP ตั้งแต่ v2.4) และฉากมืดที่เหลือช่องเฉพาะเฟืองของ YouTube (--gx,--gy = กลางเฟือง วัดจากมุมขวาบน) */
+.watch .controls .sharp-btn{grid-area:3/3;justify-self:end;align-self:center;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 10px;border:1px solid #ffffff2e;border-radius:20px;background:#151a16b8;color:#ffffffc4;font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+.watch .controls .sharp-btn.low{border-color:#b6ff00;color:#fff}.watch .controls .sharp-btn.low svg{color:#b6ff00}.watch .controls .sharp-btn span:empty{display:none}
+.watch .stage.sharp{--k:1;--dx:0px;--dy:0px;--drop:30px;--gx:calc(var(--dx) + 48px*var(--k));--gy:calc(var(--dy) + 24px*var(--k))}
+.watch .stage.sharp .holder iframe{inset:0 auto auto 0;width:calc(100%/var(--k));height:calc(100%/var(--k));transform:scale(var(--k));transform-origin:0 0}
+.watch .stage.sharp .holder{transform-origin:calc(100% - var(--gx)) var(--gy);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+/* ขั้นเฟือง: เลื่อนลงให้วงกลมไม่ชนขอบบน แล้วขยายนิดหนึ่ง */
+.watch.tune-gear .stage.sharp .holder{transform:translateY(var(--drop)) scale(1.25)}
+/* --side 25px: พ้นแถบเลื่อนของ Chrome บนคอมที่ขึ้นขวาในเมนู YouTube */
+.tune{--side:25px;--cx:calc(100% - var(--gx));--cy:calc(var(--gy) + var(--drop));position:absolute;inset:0;z-index:4;pointer-events:none;animation:tune-in .25s ease-out}.tune[hidden]{display:none}
+@keyframes tune-in{from{opacity:0}}
+/* ฉากมืดทั้งจอ เจาะช่องเดียวตามขั้น */
+.tune-dark{position:absolute;inset:0;background:#050604e0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.watch.tune-gear .tune-dark{-webkit-mask:radial-gradient(circle at var(--cx) var(--cy),transparent 26px,#000 27px);mask:radial-gradient(circle at var(--cx) var(--cy),transparent 26px,#000 27px)}
+.watch:is(.tune-row,.tune-list) .tune-dark{-webkit-mask:linear-gradient(to top,#000 var(--b1),transparent 0,transparent var(--b2),#000 0),linear-gradient(to right,#000 var(--side),transparent 0,transparent calc(100% - var(--side)),#000 0);mask:linear-gradient(to top,#000 var(--b1),transparent 0,transparent var(--b2),#000 0),linear-gradient(to right,#000 var(--side),transparent 0,transparent calc(100% - var(--side)),#000 0)}
+.watch:is(.tune-wait,.tune-row,.tune-list) .tune-dark{background:#050604fa}
+/* ชั้นล็อก: แตะผ่านได้เฉพาะช่องที่เปิด */
+.tune-lock,.tune-skip{pointer-events:auto}
+.tune-lock{position:absolute;inset:0}
+.watch.tune-gear .tune-lock{--l:calc(var(--cx) - 24px);--r:calc(var(--cx) + 24px);--t:calc(var(--cy) - 24px);--d:calc(var(--cy) + 24px);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--r) var(--t),var(--r) var(--d),var(--l) var(--d),var(--l) var(--t))}
+.watch:is(.tune-row,.tune-list) .tune-lock{--l:var(--side);--r:calc(100% - var(--side));--t:calc(100% - var(--b2) + 2px);--d:calc(100% - var(--b1) - 2px);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--r) var(--t),var(--r) var(--d),var(--l) var(--d),var(--l) var(--t))}
+.tune-ring,.tune-rows{position:absolute;display:none;box-shadow:0 0 0 2px #b6ff00,0 0 22px #b6ff0066}
+.watch.tune-gear .tune-ring{display:block;left:calc(var(--cx) - 26px);top:calc(var(--cy) - 26px);width:52px;height:52px;border-radius:50%}
+.tune-ring::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #b6ff00;animation:tune-wave 1.6s ease-out infinite}
+@keyframes tune-wave{from{opacity:.8}to{opacity:0;transform:scale(1.45)}}
+.watch:is(.tune-row,.tune-list) .tune-rows{display:block;left:var(--side);right:var(--side);bottom:var(--b1);height:calc(var(--b2) - var(--b1));border-radius:6px}
+.tune-tip{position:absolute;margin:0;left:0;right:0;top:50%;transform:translateY(-50%);color:#fff;font-size:20px;font-weight:600;line-height:1.35;text-align:center}.tune-tip b{color:#b6ff00}
+.watch:is(.tune-row,.tune-list) .tune-tip{top:auto;bottom:calc(var(--b2) + 18px);transform:none}
+.watch.tune-wait .tune-tip{opacity:0}
+.watch.tune-gear .tune-tip{left:auto;right:calc(var(--gx) - 34px);top:calc(var(--cy) + 44px);transform:none;padding:9px 16px;border-radius:14px;background:#b6ff00;color:#101510;font-size:17px;font-weight:700}
+.watch.tune-gear .tune-tip::before{content:'';position:absolute;right:27px;top:-6px;width:14px;height:14px;background:inherit;border-radius:3px;transform:rotate(45deg)}
+.watch.tune-out .tune-tip{color:#b6ff00}
+.tune-skip{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);min-height:44px;padding:0 26px;border:1px solid #ffffff40;border-radius:22px;background:#1a1f17;color:#fff;font:inherit;font-size:16px;font-weight:600}
+/* เมนู YouTube เปิดอยู่ต้องเลือกให้จบ ไม่งั้นเมนูค้างทับคลิป */
+.watch:not(.tune-gear) .tune-skip{display:none}
+.watch.sharp .controls{background:linear-gradient(transparent,#050604f5 44%)}
+.watch.sharp .film-title{background:linear-gradient(#050604 62%,transparent);padding-bottom:44px}
+@media (prefers-reduced-motion:reduce){.tune,.tune-ring::after{animation:none}.watch .stage.sharp .holder{transition:none}}
 
 /* แดชบอร์ดครู ใช้สีและกล่องชุดเดียวกับหน้านักเรียน */
 body[data-hub=teach] .top{display:none}
