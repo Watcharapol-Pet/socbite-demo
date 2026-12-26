@@ -2208,6 +2208,9 @@ body[data-step=hub]:not([data-hub=home]) .top :is(#fire,#bell,.mini-profile){dis
 .watch.sharp .film-title{background:linear-gradient(#050604 62%,transparent);padding-bottom:44px}
 @media (prefers-reduced-motion:reduce){.tune,.tune-ring{animation:none}}
 
+/* ข้อความบอกเฉย ๆ ในหน้าเข้าสู่ระบบ ไม่ใช่ข้อผิดพลาด */
+.login .verdict.note{background:#B6FF0014;color:#DDE6CF;border:1px solid #B6FF0040}
+
 /* แดชบอร์ดครู ใช้สีและกล่องชุดเดียวกับหน้านักเรียน */
 body[data-hub=teach] .top{display:none}
 body[data-hub=teach] main{padding-top:calc(14px + env(safe-area-inset-top))}
