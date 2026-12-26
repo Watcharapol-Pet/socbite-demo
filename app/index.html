@@ -45,12 +45,12 @@ function retryApp(){
   var b=document.createElement('button');b.type='button';b.className='btn2';b.textContent='ลองใหม่';b.onclick=function(){location.reload()};p.after(b);
 }
 </script>
-<link rel="modulepreload" href="js/app-d9ca87d826.js">
+<link rel="modulepreload" href="js/app-bb6658512b.js">
 <script>
 // แถบโหลดของเบราว์เซอร์: Chrome เตรียมหน้าถัดไปไว้ก่อน (ลิงก์ในแอป) แตะแล้วหน้าขึ้นทันที ไม่มีแถบโหลด
 // ระหว่างที่ถูกเตรียมไว้ ยังไม่เริ่มแอป (ไม่ส่งข้อมูลเข้าชีต ไม่เปิดคลิป) จนกว่าผู้ใช้จะแตะเข้าจริง
 (function(){
-  function start(){import('./js/app-d9ca87d826.js').then(function(){try{sessionStorage.removeItem('socbite.retry')}catch(e){}},retryApp)}
+  function start(){import('./js/app-bb6658512b.js').then(function(){try{sessionStorage.removeItem('socbite.retry')}catch(e){}},retryApp)}
   if(document.prerendering)document.addEventListener('prerenderingchange',start,{once:true});else start();
 })();
 </script>
