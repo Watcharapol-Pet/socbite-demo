@@ -2171,6 +2171,10 @@ body[data-step=hub]:not([data-hub=home]) .top :is(#fire,#bell,.mini-profile){dis
 .leave-ask[open]{display:grid;gap:10px}.leave-ask::backdrop{background:rgba(5,6,4,.72)}
 .leave-ask h2{margin:0;font-size:20px;line-height:1.35}.leave-ask p{margin:0 0 6px;font-size:15px;line-height:1.5;color:var(--mut);text-wrap:balance}
 .leave-ask button{width:100%;margin:0}
+/* ทดลอง ?sharp=1: ปุ่มความชัดและกล่องบอกวิธีเลือกในเมนูของ YouTube */
+.watch .controls .sharp-btn{grid-area:3/3;justify-self:end;align-self:center;pointer-events:auto;min-height:40px;padding:0 14px;border:1px solid #ffffff40;border-radius:20px;background:#151a16b8;color:#fff;font:600 14px/1 inherit;font-family:inherit}
+.tune-box{position:absolute;z-index:4;left:50%;top:34%;transform:translateX(-50%);width:min(300px,100% - 32px);display:grid;gap:10px;padding:14px;border:1px solid var(--line2);border-radius:18px;background:#161a12f2;color:#fff;text-align:center}
+.tune-box[hidden]{display:none}.tune-box p{margin:0;font-size:15px;line-height:1.5;text-wrap:balance}.tune-box .btn{width:100%;margin:0}
 
 /* แดชบอร์ดครู ใช้สีและกล่องชุดเดียวกับหน้านักเรียน */
 body[data-hub=teach] .top{display:none}
