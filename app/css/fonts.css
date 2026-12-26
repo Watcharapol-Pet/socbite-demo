@@ -1,7 +1,0 @@
-/* LINE Seed © LY Corporation. SIL OFL 1.1 */
-@font-face{font-family:"LINE Seed Sans";font-weight:400;font-style:normal;font-display:swap;src:url("../assets/fonts/LINESeedSans_W_Rg.woff2") format("woff2")}
-@font-face{font-family:"LINE Seed Sans";font-weight:700;font-style:normal;font-display:swap;src:url("../assets/fonts/LINESeedSans_W_Bd.woff2") format("woff2")}
-@font-face{font-family:"LINE Seed Sans TH";font-weight:400;font-style:normal;font-display:swap;src:url("../assets/fonts/LINESeedSansTH_W_Rg.woff2") format("woff2")}
-@font-face{font-family:"LINE Seed Sans TH";font-weight:700;font-style:normal;font-display:swap;src:url("../assets/fonts/LINESeedSansTH_W_Bd.woff2") format("woff2")}
-:root{--soc-font:"LINE Seed Sans","LINE Seed Sans TH",sans-serif}
-body,button,input,textarea,select,option,dialog,table,code,pre,kbd,samp,svg text{font-family:var(--soc-font)}

@@ -11,12 +11,7 @@
 
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/student.css?v=1220f">
-<link rel="stylesheet" href="css/feedback.css">
-<link rel="stylesheet" href="css/unified.css">
-<link rel="stylesheet" href="css/hub4.css">
-<link rel="stylesheet" href="css/teach.css">
+<link rel="stylesheet" href="css/app-3e8bc46875.css">
 </head>
 <body>
 <header class="top">
@@ -50,12 +45,12 @@ function retryApp(){
   var b=document.createElement('button');b.type='button';b.className='btn2';b.textContent='ลองใหม่';b.onclick=function(){location.reload()};p.after(b);
 }
 </script>
-<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/app-d075ff1aa2.js">
 <script>
 // แถบโหลดของเบราว์เซอร์: Chrome เตรียมหน้าถัดไปไว้ก่อน (ลิงก์ในแอป) แตะแล้วหน้าขึ้นทันที ไม่มีแถบโหลด
 // ระหว่างที่ถูกเตรียมไว้ ยังไม่เริ่มแอป (ไม่ส่งข้อมูลเข้าชีต ไม่เปิดคลิป) จนกว่าผู้ใช้จะแตะเข้าจริง
 (function(){
-  function start(){import('./js/main.js').then(function(){try{sessionStorage.removeItem('socbite.retry')}catch(e){}},retryApp)}
+  function start(){import('./js/app-d075ff1aa2.js').then(function(){try{sessionStorage.removeItem('socbite.retry')}catch(e){}},retryApp)}
   if(document.prerendering)document.addEventListener('prerenderingchange',start,{once:true});else start();
 })();
 </script>
